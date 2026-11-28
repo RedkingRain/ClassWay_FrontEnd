@@ -183,13 +183,17 @@ function StudyLecturePage() {
                             <div className="flex shrink-0 gap-2">
                                 <button
                                     type="button"
-                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50"
+                                    disabled
+                                    title="준비 중인 기능입니다"
+                                    className="cursor-not-allowed rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-400"
                                 >
                                     수정
                                 </button>
                                 <button
                                     type="button"
-                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-red-500 hover:bg-red-50"
+                                    disabled
+                                    title="준비 중인 기능입니다"
+                                    className="cursor-not-allowed rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-400"
                                 >
                                     삭제
                                 </button>
