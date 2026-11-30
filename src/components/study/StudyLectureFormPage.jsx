@@ -130,11 +130,14 @@ function StudyLectureFormPage() {
     async function handleSubmit(event) {
         event.preventDefault();
 
-        const durationSec = Number(minutes || 0) * 60 + Number(seconds || 0);
+        // 소수를 넣어도 정수 초가 되게 정수로 바꿈
+        const mins = parseInt(minutes || '0', 10) || 0;
+        const secs = parseInt(seconds || '0', 10) || 0;
+        const durationSec = mins * 60 + secs;
         // 서버도 같은 검사를 하지만, 보내기 전에 바로 알려 주려고 먼저 확인함
         if (!title.trim()) return setErrorMessage('제목을 입력해주세요.');
         if (!embedUrl) return setErrorMessage(VIDEO_URL_MESSAGE);
-        if (Number(seconds || 0) > 59) return setErrorMessage('초는 0~59 사이로 입력해주세요.');
+        if (mins < 0 || secs < 0 || secs > 59) return setErrorMessage('분은 0 이상, 초는 0~59 사이로 입력해주세요.');
         if (durationSec < 1) return setErrorMessage('영상 길이를 입력해주세요.');
         if (!content) return setErrorMessage('내용을 입력해주세요.');
 
