@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, GripVertical, Plus, X } from 'lucide-react';
 import { authFetch } from '../../utils/auth.js';
+import Dropdown from './Dropdown.jsx';
 
 /**
  * 재사용 가능한 커리큘럼 등록 · 수정 컴포넌트
@@ -720,31 +721,20 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
                                             </span>
 
                                             {/* 소속 챕터 그룹 드롭박스 (변경 시 해당 챕터로 즉시 이동) */}
-                                            <div className="relative w-24 shrink-0">
-                                                <select
-                                                    value={chapter._uid}
-                                                    disabled={disabled}
-                                                    aria-label="소속 챕터 선택"
-                                                    onChange={(e) =>
-                                                        handleChangeLectureChapter(
-                                                            chIndex,
-                                                            lecIndex,
-                                                            e.target.value
-                                                        )
-                                                    }
-                                                    className="h-9 w-full appearance-none rounded-lg border border-gray-300 bg-white pl-3 pr-7 text-xs font-medium text-gray-800 focus:border-brand focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
-                                                >
-                                                    {chapters.map((optCh, optIdx) => (
-                                                        <option key={optCh._uid} value={optCh._uid}>
-                                                            CH {optIdx + 1}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                <ChevronDown
-                                                    size={14}
-                                                    className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-                                                />
-                                            </div>
+                                            <Dropdown
+                                                small
+                                                label="소속 챕터"
+                                                options={chapters.map((optCh, optIdx) => ({
+                                                    value: optCh._uid,
+                                                    label: `CH ${optIdx + 1}`,
+                                                }))}
+                                                value={chapter._uid}
+                                                onChange={(nextUid) =>
+                                                    handleChangeLectureChapter(chIndex, lecIndex, nextUid)
+                                                }
+                                                disabled={disabled}
+                                                className="w-28 shrink-0"
+                                            />
 
                                             {/* 강의명 입력칸 */}
                                             <input
