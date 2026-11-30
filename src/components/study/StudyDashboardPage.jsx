@@ -33,8 +33,10 @@ function StudyDashboardPage() {
     const navigate = useNavigate();
     const { user, isLoading: isAuthLoading } = useAuth();
 
+    // 강의 저장, 삭제 뒤 다시 불러오려고 숫자를 올림 (이름표에 들어가서 바뀌면 다시 불러옴)
+    const [reloadCount, setReloadCount] = useState(0);
     // 클래스 번호나 로그인한 사람이 바뀌면 이름표가 바뀌어서 다시 불러옴
-    const requestKey = `${classId}:${user?.userId ?? 'guest'}`;
+    const requestKey = `${classId}:${user?.userId ?? 'guest'}:${reloadCount}`;
     const [loaded, setLoaded] = useState({ key: null, state: 'loading', dashboard: null });
     const loadState = loaded.key === requestKey ? loaded.state : 'loading';
     const dashboard = loaded.dashboard;
@@ -203,6 +205,7 @@ function StudyDashboardPage() {
                         classId={dashboard.classId}
                         chapters={dashboard.chapters}
                         isTutor={dashboard.isTutor}
+                        onChanged={() => setReloadCount(reloadCount + 1)}
                     />
                 )}
                 <StudyPostTable classId={dashboard.classId} posts={dashboard.posts} isTutor={dashboard.isTutor} />
