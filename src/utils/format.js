@@ -61,3 +61,33 @@ export function formatFileSize(bytes) {
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
     return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
 }
+
+// 강사가 넣은 주소를 그대로 iframe에 넣지 않고, 허용한 사이트의 ID만 꺼내 embed 주소를 새로 만듦
+export function toEmbedUrl(videoUrl) {
+    if (!videoUrl) return null;
+
+    let url;
+    try {
+        url = new URL(videoUrl);
+    } catch {
+        return null;
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+
+    let youtubeId = null;
+    if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
+        youtubeId = url.searchParams.get('v');
+    } else if (url.hostname === 'youtu.be') {
+        youtubeId = url.pathname.slice(1);
+    }
+    if (youtubeId !== null) {
+        return /^[A-Za-z0-9_-]{11}$/.test(youtubeId) ? `https://www.youtube.com/embed/${youtubeId}` : null;
+    }
+
+    if (['vimeo.com', 'www.vimeo.com'].includes(url.hostname)) {
+        const vimeoId = url.pathname.slice(1);
+        return /^\d+$/.test(vimeoId) ? `https://player.vimeo.com/video/${vimeoId}` : null;
+    }
+
+    return null;
+}
