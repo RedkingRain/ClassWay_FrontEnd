@@ -68,7 +68,13 @@ function TiptapEditor({ value, onChange, placeholder = '', limit = 1000, label, 
         }
         // 선택한 글자가 없으면 주소를 그대로 글자로 넣어서 링크로 만듦
         if (editor.state.selection.empty) {
-            editor.chain().focus().insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
+            // 링크 뒤에 이어 치는 글자까지 링크가 되지 않게 다음 입력에서 링크 표시를 뗌
+            editor
+                .chain()
+                .focus()
+                .insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] })
+                .unsetMark('link')
+                .run();
             return;
         }
         editor.chain().focus().setLink({ href }).run();
