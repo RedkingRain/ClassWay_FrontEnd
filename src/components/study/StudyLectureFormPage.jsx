@@ -146,7 +146,7 @@ function StudyLectureFormPage() {
         try {
             const url = `/study/${encodeURIComponent(classId)}/lectures/${encodeURIComponent(lectureId)}`;
             const response = await authFetch(url, {
-                method: 'PUT',
+                method: 'PATCH',
                 body: JSON.stringify({
                     chapterId: Number(chapterId),
                     title: title.trim(),
