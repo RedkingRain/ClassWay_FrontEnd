@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { ChevronDown, ChevronUp, GripVertical, Plus, X } from 'lucide-react';
 import { authFetch } from '../../utils/auth.js';
 import Dropdown from './Dropdown.jsx';
+import ConfirmModal from './ConfirmModal.jsx';
 
 /**
  * 재사용 가능한 커리큘럼 등록 · 수정 컴포넌트
@@ -47,6 +48,8 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
     const [reloadKey, setReloadKey] = useState(0);
     const [emptyChapterErrors, setEmptyChapterErrors] = useState({});
     const [dragItem, setDragItem] = useState(null); // { type: 'CHAPTER' | 'LECTURE', chIndex, lecIndex }
+    // 저장된 강의를 지우기 전에 확인창으로 물어볼 대상 (lecIndex가 null이면 챕터)
+    const [pendingRemove, setPendingRemove] = useState(null);
 
     const currentRequestKey = classId ? `${classId}:${reloadKey}` : null;
     const isLoading = Boolean(classId) && loadedKey !== currentRequestKey;
@@ -338,6 +341,15 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
     function handleRemoveChapter(chIndex) {
         if (disabled) return;
         if (chapters.length <= 1) return;
+        // 저장된 강의가 들어 있으면 저장할 때 영상, 본문까지 지워지므로 먼저 물어봄
+        if (chapters[chIndex].lectures.some((lec) => lec.lectureId)) {
+            setPendingRemove({ chIndex, lecIndex: null });
+            return;
+        }
+        removeChapter(chIndex);
+    }
+
+    function removeChapter(chIndex) {
         const targetUid = chapters[chIndex]?._uid;
         setChapters((prev) => prev.filter((_, idx) => idx !== chIndex));
         if (targetUid) {
@@ -380,6 +392,15 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
 
     function handleRemoveLecture(chIndex, lecIndex) {
         if (disabled) return;
+        // 방금 추가한 빈 줄은 서버에 없어서 묻지 않고 바로 지움
+        if (chapters[chIndex].lectures[lecIndex].lectureId) {
+            setPendingRemove({ chIndex, lecIndex });
+            return;
+        }
+        removeLecture(chIndex, lecIndex);
+    }
+
+    function removeLecture(chIndex, lecIndex) {
         setChapters((prev) =>
             prev.map((ch, idx) => {
                 if (idx !== chIndex) return ch;
@@ -387,6 +408,16 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
                 return { ...ch, lectures: nextLectures };
             })
         );
+    }
+
+    function confirmRemove() {
+        const { chIndex, lecIndex } = pendingRemove;
+        setPendingRemove(null);
+        if (lecIndex === null) {
+            removeChapter(chIndex);
+        } else {
+            removeLecture(chIndex, lecIndex);
+        }
     }
 
     function handleLectureTitleChange(chIndex, lecIndex, value) {
@@ -849,6 +880,17 @@ const CurriculumEditor = forwardRef(function CurriculumEditor(
                     항목마다 챕터를 골라 옮길 수 있고, ⠿ 또는 ∧/∨ 버튼으로 챕터와 강의 순서를 바꿉니다. 챕터 1개 이상, 각 챕터마다 강의 1개 이상이 있어야 저장할 수 있습니다.
                 </p>
             </div>
+
+            {pendingRemove && (
+                <ConfirmModal
+                    title={pendingRemove.lecIndex === null ? '이 챕터를 삭제하시겠습니까?' : '이 강의를 삭제하시겠습니까?'}
+                    message={'저장된 강의의 영상과 본문도 함께 삭제됩니다.'}
+                    cancelLabel="취소"
+                    confirmLabel="삭제"
+                    onCancel={() => setPendingRemove(null)}
+                    onConfirm={confirmRemove}
+                />
+            )}
         </div>
     );
 });
