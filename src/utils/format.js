@@ -85,8 +85,13 @@ export function toEmbedUrl(videoUrl) {
     }
 
     if (['vimeo.com', 'www.vimeo.com'].includes(url.hostname)) {
-        const vimeoId = url.pathname.slice(1);
-        return /^\d+$/.test(vimeoId) ? `https://player.vimeo.com/video/${vimeoId}` : null;
+        // 일부 공개 영상은 /ID/해시 또는 ?h=해시로 오고, 해시를 빼면 Vimeo가 재생을 막음
+        const match = url.pathname.match(/^\/(\d+)(?:\/([A-Za-z0-9]+))?$/);
+        if (!match) return null;
+        const queryHash = url.searchParams.get('h');
+        if (queryHash !== null && !/^[A-Za-z0-9]+$/.test(queryHash)) return null;
+        const hash = match[2] ?? queryHash;
+        return `https://player.vimeo.com/video/${match[1]}${hash ? `?h=${hash}` : ''}`;
     }
 
     return null;
