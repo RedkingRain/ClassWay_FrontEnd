@@ -23,6 +23,7 @@ import InstructorClassListPage from './components/instructor/InstructorClassList
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
 import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
+import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
 
@@ -40,7 +41,7 @@ function App() {
                 <Route path="/classes" element={<ClassListPage />} />
                 <Route path="/classes/:classId" element={<ClassDetailPage />} />
                 <Route path="/study/:classId" element={<StudyDashboardPage />} />
-                    <Route path="/study/:classId/:lectureId" element={<ReadyNotice title="강의 컨텐츠" />} />
+                    <Route path="/study/:classId/:lectureId" element={<StudyLecturePage />} />
                     <Route path="/study/:classId/notice/:postId" element={<ReadyNotice title="공지 / 학습 자료" />} />
                 <Route path="/carts" element={<CartPaymentPage />} />
                 <Route path="/payment/success" element={<PaymentSuccess />} />
