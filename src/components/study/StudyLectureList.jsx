@@ -90,11 +90,8 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
     }
 
     function closeNotice() {
-        if (notice.isDone) {
-            onChanged();
-            return;
-        }
         setNotice(null);
+        if (notice.isDone) onChanged();
     }
 
     return (
