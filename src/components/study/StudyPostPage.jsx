@@ -201,7 +201,7 @@ function StudyPostPage() {
                 onClick={openContentLinkInNewTab}
             />
 
-            {post.files.length > 0 && (
+            {post.files?.length > 0 && (
                 <section className="mt-10">
                     <h2 className="text-sm font-semibold text-gray-900">첨부 파일 {post.files.length}</h2>
                     <ul className="mt-3 space-y-2">
