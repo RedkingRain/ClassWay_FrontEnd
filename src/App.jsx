@@ -25,6 +25,7 @@ import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
+import StudyPostPage from "./components/study/StudyPostPage.jsx";
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
 
@@ -42,8 +43,9 @@ function App() {
                 <Route path="/classes" element={<ClassListPage />} />
                 <Route path="/classes/:classId" element={<ClassDetailPage />} />
                 <Route path="/study/:classId" element={<StudyDashboardPage />} />
-                    <Route path="/study/:classId/:lectureId" element={<StudyLecturePage />} />
-                    <Route path="/study/:classId/notice/:postId" element={<ReadyNotice title="공지 / 학습 자료" />} />
+                <Route path="/study/:classId/:lectureId" element={<StudyLecturePage />} />
+                <Route path="/study/:classId/notice/:postId" element={<StudyPostPage />} />
+                <Route path="/study/:classId/notice/:postId/edit" element={<ReadyNotice title="공지 / 학습 자료 수정" />} />
                 <Route path="/study/:classId/:lectureId/edit" element={<StudyLectureFormPage />} />
                 <Route path="/carts" element={<CartPaymentPage />} />
                 <Route path="/payment/success" element={<PaymentSuccess />} />
