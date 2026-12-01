@@ -12,6 +12,7 @@ function StudyPostTable({ classId, posts, isTutor, onChanged }) {
     const [isDeleteMode, setIsDeleteMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState([]);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     // 삭제 결과 안내창 (isDone이면 닫을 때 다시 불러옴)
     const [notice, setNotice] = useState(null);
 
@@ -30,9 +31,11 @@ function StudyPostTable({ classId, posts, isTutor, onChanged }) {
 
     async function handleDelete() {
         setIsConfirmOpen(false);
+        setIsDeleting(true);
         setNotice(await requestStudyDelete(
             `/study/${encodeURIComponent(classId)}/posts?postIds=${selectedIds.join(',')}`,
         ));
+        setIsDeleting(false);
     }
 
     function closeNotice() {
@@ -72,14 +75,15 @@ function StudyPostTable({ classId, posts, isTutor, onChanged }) {
                         <button
                             type="button"
                             onClick={() => changeMode(false)}
-                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50"
+                            disabled={isDeleting}
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-50"
                         >
                             취소
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsConfirmOpen(true)}
-                            disabled={selectedIds.length === 0}
+                            disabled={selectedIds.length === 0 || isDeleting}
                             className="rounded-lg bg-brand px-4 py-2 text-sm text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             삭제 {selectedIds.length > 0 && `(${selectedIds.length})`}
