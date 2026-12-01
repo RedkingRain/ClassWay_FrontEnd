@@ -1,11 +1,13 @@
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { authFetch } from '../../utils/auth.js';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 import PaymentResultCard from './PaymentResultCard.jsx';
 
 export default function PaymentSuccess() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { isLoading: authLoading } = useAuth();
     const hasRequested = useRef(false);
 
     // 'LOADING' | 'COMPLETED' | 'PROCESSING' | 'PAYMENT_FAILED' | 'EXPIRED' | 'RESERVATION_FAILED'
@@ -34,17 +36,22 @@ export default function PaymentSuccess() {
     };
 
     useEffect(() => {
-        if (!paymentKey || !orderId || !amount) {
-            alert('유효하지 않은 결제 접근입니다.');
-            navigate('/carts', { replace: true });
-            return;
-        }
+        // 리다이렉트 직후 AuthContext 세션 복구(/auth/refresh) 완료 전에는 대기하여 401 재시도 방지
+        if (authLoading) return;
 
         // StrictMode 이중 실행 방지
         if (hasRequested.current) return;
         hasRequested.current = true;
 
         async function confirmOrder() {
+            // 1. 콜백 필수 값 누락 시: 주문번호(orderId)가 있으면 대기 주문 취소 후 장바구니 이동
+            if (!paymentKey || !orderId || !amount) {
+                await cancelPendingOrder(orderId);
+                alert('유효하지 않은 결제 접근입니다.');
+                navigate('/carts', { replace: true });
+                return;
+            }
+
             try {
                 // 토스 결제 최종 승인 API: POST /payment/orders_confirm
                 const response = await authFetch('/payment/orders_confirm', {
@@ -61,6 +68,8 @@ export default function PaymentSuccess() {
                 if (response.ok && result.success && result.data) {
                     applyConfirmResponse(result.data, orderId);
                 } else {
+                    // 2. 승인 응답이 명시적으로 실패(400/500 등)한 경우: 대기 주문 취소로 선점 좌석 해제
+                    await cancelPendingOrder(orderId);
                     setOrderData({
                         orderNo: orderId,
                         errorCode: 'CONFIRM_VALIDATION_ERROR',
@@ -70,8 +79,7 @@ export default function PaymentSuccess() {
                 }
             } catch (err) {
                 console.error('결제 승인 통신 에러:', err);
-                // 이미 토스 승인이 진행 중일 수 있으므로 cancel_order를 호출하지 않고
-                // PAY-002 · 결제 처리 중(PROCESSING) 화면으로 전환하여 [상태 다시 확인]을 유도
+                // 3. 통신 오류 등 승인 여부가 불명확한 경우: 취소하지 않고 PROCESSING으로 전환
                 setOrderData({
                     orderNo: orderId,
                     paymentStatus: '처리 중',
@@ -81,7 +89,7 @@ export default function PaymentSuccess() {
         }
 
         confirmOrder();
-    }, [paymentKey, orderId, amount, navigate]);
+    }, [authLoading, paymentKey, orderId, amount, navigate]);
 
     // [상태 다시 확인] 버튼 핸들러: GET /payment/orders/{order_no}/status
     const handleRecheckStatus = async () => {
@@ -136,4 +144,16 @@ export default function PaymentSuccess() {
             onRecheckStatus={handleRecheckStatus}
         />
     );
+}
+
+async function cancelPendingOrder(orderId) {
+    if (!orderId) return;
+    try {
+        await authFetch('/payment/cancel_order', {
+            method: 'POST',
+            body: JSON.stringify({ order_no: orderId }),
+        });
+    } catch (cancelErr) {
+        console.error('대기 주문 정리 실패:', cancelErr);
+    }
 }
