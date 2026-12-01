@@ -4,37 +4,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { authFetch } from '../../utils/auth.js';
+import { toEmbedUrl } from '../../utils/format.js';
+import ConfirmModal from '../common/ConfirmModal.jsx';
+import AlertModal from '../common/AlertModal.jsx';
 import StudyLectureSidebar from './StudyLectureSidebar.jsx';
 
-// 강사가 넣은 주소를 그대로 iframe에 넣지 않고, 허용한 사이트의 ID만 꺼내 embed 주소를 새로 만듦
-function toEmbedUrl(videoUrl) {
-    if (!videoUrl) return null;
 
-    let url;
-    try {
-        url = new URL(videoUrl);
-    } catch {
-        return null;
-    }
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-
-    let youtubeId = null;
-    if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
-        youtubeId = url.searchParams.get('v');
-    } else if (url.hostname === 'youtu.be') {
-        youtubeId = url.pathname.slice(1);
-    }
-    if (youtubeId !== null) {
-        return /^[A-Za-z0-9_-]{11}$/.test(youtubeId) ? `https://www.youtube.com/embed/${youtubeId}` : null;
-    }
-
-    if (['vimeo.com', 'www.vimeo.com'].includes(url.hostname)) {
-        const vimeoId = url.pathname.slice(1);
-        return /^\d+$/.test(vimeoId) ? `https://player.vimeo.com/video/${vimeoId}` : null;
-    }
-
-    return null;
-}
 
 // 01, 02처럼 두 자리로 맞춤
 function toNumberText(index) {
@@ -68,6 +43,9 @@ function StudyLecturePage() {
     const [loaded, setLoaded] = useState({ key: null, state: 'loading', lecture: null });
     const loadState = loaded.key === requestKey ? loaded.state : 'loading';
     const lecture = loaded.lecture;
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    // 삭제 결과 안내창 (isDone이면 닫을 때 강의실로 이동)
+    const [notice, setNotice] = useState(null);
 
     useEffect(() => {
         if (isAuthLoading) return;
@@ -115,6 +93,41 @@ function StudyLecturePage() {
             ignore = true;
         };
     }, [classId, lectureId, user, isAuthLoading, requestKey, navigate]);
+
+    async function handleDelete() {
+        setIsConfirmOpen(false);
+        try {
+            const response = await authFetch(
+                `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${encodeURIComponent(lectureId)}`,
+                { method: 'DELETE' },
+            );
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success) {
+                setNotice({ title: '삭제하지 못했습니다.', message: result.message || '잠시 후 다시 시도해 주세요.', isDone: false });
+                return;
+            }
+            setNotice({ title: '삭제 완료 되었습니다.', message: '', isDone: true });
+        } catch {
+            setNotice({ title: '삭제하지 못했습니다.', message: '잠시 후 다시 시도해 주세요.', isDone: false });
+        }
+    }
+
+    function closeNotice() {
+        // 지운 강의 화면에 남아 있으면 안 되므로 강의실로 보냄 (뒤로 가기로 돌아오지 않게 replace)
+        if (notice.isDone) {
+            navigate(`/study/${encodeURIComponent(classId)}`, { replace: true });
+            return;
+        }
+        setNotice(null);
+    }
+
+    // 서버가 저장할 때 target 속성을 지워서, 본문 링크를 누르면 강의 화면을 떠나지 않게 새 탭으로 엶
+    function handleContentClick(event) {
+        const link = event.target.closest('a');
+        if (!link) return;
+        event.preventDefault();
+        window.open(link.href, '_blank', 'noopener,noreferrer');
+    }
 
     if (loadState === 'loading') {
         return <StudyLectureSkeleton />;
@@ -178,22 +191,18 @@ function StudyLecturePage() {
                             </p>
                         </div>
 
-                        {/* 수정, 삭제 동작은 STUDY-003에서 연결 */}
                         {lecture.isTutor && (
                             <div className="flex shrink-0 gap-2">
-                                <button
-                                    type="button"
-                                    disabled
-                                    title="준비 중인 기능입니다"
-                                    className="cursor-not-allowed rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-400"
+                                <Link
+                                    to={`/study/${lecture.classId}/${lecture.lectureId}/edit`}
+                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50"
                                 >
                                     수정
-                                </button>
+                                </Link>
                                 <button
                                     type="button"
-                                    disabled
-                                    title="준비 중인 기능입니다"
-                                    className="cursor-not-allowed rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-400"
+                                    onClick={() => setIsConfirmOpen(true)}
+                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50"
                                 >
                                     삭제
                                 </button>
@@ -240,6 +249,7 @@ function StudyLecturePage() {
             [&_img]:my-4 [&_img]:w-full [&_img]:rounded-xl"
                                     // 원본 content를 그대로 넣으면 XSS 위험이 있어서 정화한 HTML만 넣음
                                     dangerouslySetInnerHTML={{ __html: safeHtml }}
+                                    onClick={handleContentClick}
                                 />
                             )}
                         </>
@@ -280,6 +290,23 @@ function StudyLecturePage() {
                     isTutor={lecture.isTutor}
                 />
             </div>
+
+            {isConfirmOpen && (
+                <ConfirmModal
+                    title="해당 게시물을 삭제하시겠습니까?"
+                    message="삭제한 강의는 되돌릴 수 없습니다."
+                    cancelLabel="취소"
+                    confirmLabel="삭제"
+                    onCancel={() => setIsConfirmOpen(false)}
+                    onConfirm={handleDelete}
+                />
+            )}
+            <AlertModal
+                isOpen={notice !== null}
+                title={notice?.title}
+                message={notice?.message}
+                onClose={closeNotice}
+            />
         </main>
     );
 }
