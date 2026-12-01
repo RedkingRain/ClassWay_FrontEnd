@@ -11,7 +11,6 @@ function StudyPostTable({ classId, posts, isTutor }) {
                     공지 / 학습 자료 {posts.length}
                 </h3>
 
-                {/* 등록, 선택 삭제는 STUDY-004에서 연결 */}
                 {isTutor && (
                     <div className="flex gap-2">
                         <button
@@ -20,12 +19,12 @@ function StudyPostTable({ classId, posts, isTutor }) {
                         >
                             선택 삭제
                         </button>
-                        <button
-                            type="button"
+                        <Link
+                            to={`/study/${classId}/notice/new`}
                             className="rounded-lg bg-brand px-4 py-2 text-sm text-white hover:opacity-90"
                         >
                             + 등록
-                        </button>
+                        </Link>
                     </div>
                 )}
             </div>
