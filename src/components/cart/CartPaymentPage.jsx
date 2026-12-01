@@ -324,9 +324,15 @@ export default function CartPaymentPage() {
             // 주문번호가 발급된 상태에서 결제창 닫기(USER_CANCEL) 또는 에러가 발생한 경우
             // /payment/fail 페이지로 이동시켜 cancel_order 호출 및 시안 화면(결제창 취소 / 결제 실패)을 표시
             if (currentOrderNo) {
-                const code = encodeURIComponent(error?.code || 'USER_CANCEL');
+                const rawCode = error?.code;
+                const isCancelCode =
+                    rawCode === 'USER_CANCEL' || rawCode === 'PAY_PROCESS_CANCELED';
+                const code = encodeURIComponent(rawCode || 'PAYMENT_ERROR');
                 const message = encodeURIComponent(
-                    error?.message || '결제창을 닫아 결제가 완료되지 않았습니다.'
+                    error?.message ||
+                        (isCancelCode
+                            ? '결제창을 닫아 결제가 완료되지 않았습니다.'
+                            : '결제 진행 중 오류가 발생했습니다.')
                 );
                 navigate(
                     `/payment/fail?code=${code}&message=${message}&orderId=${encodeURIComponent(currentOrderNo)}`
