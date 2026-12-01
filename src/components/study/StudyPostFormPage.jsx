@@ -30,6 +30,7 @@ function StudyPostFormPage() {
     const [type, setType] = useState('NOTICE');
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
+    const [isPinned, setIsPinned] = useState(false);
     // 서버가 [지울 기존 파일 번호]와 [새 파일]을 따로 받아서 나눠 들고 있음
     const [keptFiles, setKeptFiles] = useState([]);
     const [deleteFileIds, setDeleteFileIds] = useState([]);
@@ -81,6 +82,7 @@ function StudyPostFormPage() {
                     setType(data.type);
                     setTitle(data.title ?? '');
                     setContent(data.content ?? '');
+                    setIsPinned(data.isPinned ?? false);
                     setKeptFiles(data.files ?? []);
                 }
                 setLoaded({ key: requestKey, state: 'done', classTitle: isEdit ? data.classTitle : data.title });
@@ -164,6 +166,8 @@ function StudyPostFormPage() {
         formData.append('type', type);
         formData.append('title', title.trim());
         formData.append('content', content);
+        // 체크한 뒤 자료로 바꿔도 고정으로 보내지 않음 (서버도 같은 규칙)
+        formData.append('isPinned', type === 'NOTICE' && isPinned);
         newFiles.forEach((file) => formData.append('files', file));
         deleteFileIds.forEach((fileId) => formData.append('deleteFileIds', fileId));
 
@@ -215,6 +219,17 @@ function StudyPostFormPage() {
                         onChange={setType}
                         className="w-full md:max-w-48"
                     />
+                    {type === 'NOTICE' && (
+                        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-700 md:ml-4">
+                            <input
+                                type="checkbox"
+                                checked={isPinned}
+                                onChange={(event) => setIsPinned(event.target.checked)}
+                                className="h-4 w-4 accent-brand"
+                            />
+                            상단 고정
+                        </label>
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-3 border-b border-gray-200 py-6 md:flex-row md:items-center">

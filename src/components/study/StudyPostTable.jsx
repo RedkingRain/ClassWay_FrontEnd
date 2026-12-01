@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Paperclip } from 'lucide-react';
+import { Paperclip, Pin } from 'lucide-react';
 import { formatDate } from '../../utils/format.js';
 
-// 공지 / 학습 자료 게시판 (STUDY-001), 순서는 서버가 공지 먼저, 최신순으로 정해서 줌
+// 공지 / 학습 자료 게시판, 순서는 서버가 고정 공지, 공지, 자료 순서와 최신순으로 정해서 줌
 function StudyPostTable({ classId, posts, isTutor }) {
     return (
         <section className="rounded-2xl border border-gray-200">
@@ -60,6 +60,9 @@ function StudyPostTable({ classId, posts, isTutor }) {
                                 >
                                     {post.title}
                                 </Link>
+                                {post.isPinned && (
+                                    <Pin size={14} aria-label="상단 고정" className="ml-1.5 inline text-point" />
+                                )}
                                 {post.hasAttachment && (
                                     <Paperclip
                                         size={14}
