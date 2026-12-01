@@ -40,7 +40,11 @@ function StudyPostTable({ classId, posts, isTutor, onChanged }) {
 
     function closeNotice() {
         setNotice(null);
-        if (notice.isDone) onChanged();
+        if (notice.isDone) {
+            // 지운 번호가 다음 삭제에 섞이지 않게 선택을 비우고 보기 모드로 돌아감
+            changeMode(false);
+            onChanged();
+        }
     }
 
     return (
