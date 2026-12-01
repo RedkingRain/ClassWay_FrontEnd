@@ -226,7 +226,18 @@ function StudyLecturePage() {
                         </>
                     )}
 
-                    <div className="mt-10 flex items-end justify-between gap-4 border-t border-gray-200 pt-6">
+                    <div className="mt-10 flex items-center justify-between gap-4 text-sm">
+                        <p className="text-gray-500">실습 파일은 강의실의 공지 / 학습 자료 게시판에서 받을 수 있습니다.</p>
+                        <Link
+                            to={`/study/${lecture.classId}`}
+                            className="flex shrink-0 items-center gap-1 font-semibold text-gray-900 hover:underline"
+                        >
+                            학습 자료 바로가기
+                            <ChevronRight size={16} />
+                        </Link>
+                    </div>
+
+                    <div className="mt-6 flex items-end justify-between gap-4 border-t border-gray-200 pt-6">
                         {/* 없는 쪽은 빈 칸을 두어 반대쪽 버튼이 자기 자리에 남게 함 */}
                         {lecture.prevLecture ? (
                             <Link to={`/study/${lecture.classId}/${lecture.prevLecture.lectureId}`} className="group">
