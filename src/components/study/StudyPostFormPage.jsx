@@ -78,13 +78,15 @@ function StudyPostFormPage() {
                     return;
                 }
 
-                if (isEdit) {
-                    setType(data.type);
-                    setTitle(data.title ?? '');
-                    setContent(data.content ?? '');
-                    setIsPinned(data.isPinned ?? false);
-                    setKeptFiles(data.files ?? []);
-                }
+                // 등록, 수정 주소가 같은 화면을 다시 쓰므로 게시물이 바뀌면 이전 입력과 첨부 선택을 모두 새로 채움
+                setType(isEdit ? data.type : 'NOTICE');
+                setTitle(isEdit ? data.title ?? '' : '');
+                setContent(isEdit ? data.content ?? '' : '');
+                setIsPinned(isEdit ? data.isPinned ?? false : false);
+                setKeptFiles(isEdit ? data.files ?? [] : []);
+                setNewFiles([]);
+                setDeleteFileIds([]);
+                setErrorMessage('');
                 setLoaded({ key: requestKey, state: 'done', classTitle: isEdit ? data.classTitle : data.title });
             } catch {
                 if (!ignore) setLoaded({ key: requestKey, state: 'error', classTitle: '' });
