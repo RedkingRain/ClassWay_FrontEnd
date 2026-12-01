@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, CircleAlert } from 'lucide-react';
-import { authFetch } from '../../utils/auth.js';
+import { requestStudyDelete } from '../../utils/studyDelete.js';
 import CurriculumEditor from '../common/CurriculumEditor.jsx';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
@@ -73,20 +73,9 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
 
     async function handleDelete() {
         setIsConfirmOpen(false);
-        try {
-            const response = await authFetch(
-                `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${selectedIds.join(',')}`,
-                { method: 'DELETE' },
-            );
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.success) {
-                setNotice({ title: '삭제하지 못했습니다.', message: result.message || '잠시 후 다시 시도해 주세요.', isDone: false });
-                return;
-            }
-            setNotice({ title: '삭제 완료 되었습니다.', message: '', isDone: true });
-        } catch {
-            setNotice({ title: '삭제하지 못했습니다.', message: '잠시 후 다시 시도해 주세요.', isDone: false });
-        }
+        setNotice(await requestStudyDelete(
+            `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${selectedIds.join(',')}`,
+        ));
     }
 
     function closeNotice() {
