@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { API_BASE_URL } from '../../utils/auth.js';
-import { SOCIAL_EXPIRED_MESSAGE, fetchSocialFlow } from '../../utils/social.js';
+import { SOCIAL_EXPIRED_MESSAGE, fetchSocialFlow, getSocialReturnUrl } from '../../utils/social.js';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import SocialSignupForm from './SocialSignupForm.jsx';
 
@@ -50,7 +50,7 @@ function SocialResultPage() {
                         if (!ignore) goLogin(getFailMessage(loginResponse, loginResult));
                         return;
                     }
-                    // 로그인되면 아래 isAuthenticated 검사가 메인으로 보냄
+                    // 로그인되면 아래 isAuthenticated 검사가 원래 화면(없으면 메인)으로 보냄
                     await loginSuccess(loginResult.data);
                     return;
                 }
@@ -69,7 +69,7 @@ function SocialResultPage() {
     }, [isLoading, isAuthenticated, navigate, loginSuccess]);
 
     if (isAuthenticated) {
-        return <Navigate to="/" replace />;
+        return <Navigate to={getSocialReturnUrl()} replace />;
     }
 
     if (!flow) {

@@ -196,7 +196,7 @@ function SocialSignupForm({ flow }) {
                 setSubmitError(result.message || '회원가입에 실패했습니다.');
                 return;
             }
-            // 로그인되면 SocialResultPage의 isAuthenticated 검사가 메인으로 보냄
+            // 로그인되면 SocialResultPage의 isAuthenticated 검사가 원래 화면(없으면 메인)으로 보냄
             await loginSuccess(result.data);
         } catch (error) {
             setSubmitError(error.message || '회원가입 중 오류가 발생했습니다.');

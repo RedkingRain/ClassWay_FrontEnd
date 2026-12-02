@@ -71,7 +71,7 @@ function Login() {
     // 화면이 넘어가기 전에 또 누르면 흐름 쿠키가 새로 만들어져 앞 요청이 실패함
     function handleSocial(provider) {
         setIsSocialMoving(true);
-        startSocial(provider, "LOGIN");
+        startSocial(provider, "LOGIN", returnUrl);
     }
 
     async function handleSubmit(event) {
