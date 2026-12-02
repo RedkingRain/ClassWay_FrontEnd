@@ -76,6 +76,7 @@ function Login() {
             // 로그인 API 호출
             const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: "POST",
+                credentials: "include",         // 서버가 내려주는 리프레시 토큰 쿠키를 브라우저가 저장하려면 필요
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: email.trim(), password }),
             });
