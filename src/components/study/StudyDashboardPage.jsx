@@ -208,7 +208,12 @@ function StudyDashboardPage() {
                         onChanged={() => setReloadCount(reloadCount + 1)}
                     />
                 )}
-                <StudyPostTable classId={dashboard.classId} posts={dashboard.posts} isTutor={dashboard.isTutor} />
+                <StudyPostTable
+                    classId={dashboard.classId}
+                    posts={dashboard.posts}
+                    isTutor={dashboard.isTutor}
+                    onChanged={() => setReloadCount(reloadCount + 1)}
+                />
             </div>
         </main>
     );

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, CircleAlert } from 'lucide-react';
-import { authFetch } from '../../utils/auth.js';
+import { requestStudyDelete } from '../../utils/studyDelete.js';
 import CurriculumEditor from '../common/CurriculumEditor.jsx';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
@@ -19,6 +19,7 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
     const [mode, setMode] = useState('view');
     const [selectedIds, setSelectedIds] = useState([]);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     // 삭제 결과 안내창 (isDone이면 닫을 때 다시 불러옴)
     const [notice, setNotice] = useState(null);
     const [editError, setEditError] = useState('');
@@ -73,25 +74,20 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
 
     async function handleDelete() {
         setIsConfirmOpen(false);
-        try {
-            const response = await authFetch(
-                `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${selectedIds.join(',')}`,
-                { method: 'DELETE' },
-            );
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.success) {
-                setNotice({ title: '삭제하지 못했습니다.', message: result.message || '잠시 후 다시 시도해 주세요.', isDone: false });
-                return;
-            }
-            setNotice({ title: '삭제 완료 되었습니다.', message: '', isDone: true });
-        } catch {
-            setNotice({ title: '삭제하지 못했습니다.', message: '잠시 후 다시 시도해 주세요.', isDone: false });
-        }
+        setIsDeleting(true);
+        setNotice(await requestStudyDelete(
+            `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${selectedIds.join(',')}`,
+        ));
+        setIsDeleting(false);
     }
 
     function closeNotice() {
         setNotice(null);
-        if (notice.isDone) onChanged();
+        if (notice.isDone) {
+            // 지운 번호가 다음 삭제에 섞이지 않게 선택을 비우고 보기 모드로 돌아감
+            changeMode('view');
+            onChanged();
+        }
     }
 
     return (
@@ -140,7 +136,7 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
                         <button
                             type="button"
                             onClick={() => changeMode('view')}
-                            disabled={isSaving}
+                            disabled={isSaving || isDeleting}
                             className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-50"
                         >
                             취소
@@ -150,7 +146,7 @@ function StudyLectureList({ classId, chapters, isTutor, onChanged }) {
                         <button
                             type="button"
                             onClick={() => setIsConfirmOpen(true)}
-                            disabled={selectedIds.length === 0}
+                            disabled={selectedIds.length === 0 || isDeleting}
                             className="rounded-lg bg-brand px-4 py-2 text-sm text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             삭제 {selectedIds.length > 0 && `(${selectedIds.length})`}

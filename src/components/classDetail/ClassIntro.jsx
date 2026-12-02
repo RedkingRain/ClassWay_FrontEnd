@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { MapPin } from 'lucide-react';
 import { formatDuration } from '../../utils/format.js';
+import { CONTENT_HTML_CLASS } from '../../utils/contentHtml.js';
 import ClassLocationMap from './ClassLocationMap.jsx';
 
 // 강의 소개 탭 (CLASS-001), detail은 상세 API 응답 data
@@ -24,19 +25,7 @@ function ClassIntro({ detail }) {
             <h3 className="text-lg font-semibold text-gray-900">이런 걸 배웁니다</h3>
             {safeHtml ? (
                 <div
-                    // 강사가 쓴 HTML 태그에는 className을 붙일 수 없어서 바깥에서 안쪽 태그 모양을 정함
-                    className="mt-3 leading-relaxed text-gray-700
-            [&_p]:mb-3
-            [&_strong]:font-bold [&_strong]:text-gray-900
-            [&_em]:italic
-            [&_h2]:mb-2 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-gray-900
-            [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:font-semibold [&_h3]:text-gray-900
-            [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5
-            [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5
-            [&_li]:mb-1
-            [&_a]:text-brand [&_a]:underline
-            [&_blockquote]:border-l-4 [&_blockquote]:border-gray-200 [&_blockquote]:pl-4 [&_blockquote]:text-gray-500
-            [&_img]:my-4 [&_img]:w-full [&_img]:rounded-xl"
+                    className={`mt-3 ${CONTENT_HTML_CLASS}`}
                     // 원본 description을 그대로 넣으면 XSS 위험이 있어서 정화한 HTML만 넣음
                     dangerouslySetInnerHTML={{ __html: safeHtml }}
                 />
