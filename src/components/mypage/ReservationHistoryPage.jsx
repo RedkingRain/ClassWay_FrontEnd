@@ -118,11 +118,26 @@ function ReservationHistoryPage() {
         };
     }, [isAuthLoading, isAuthenticated, requestKey, requestQuery]);
 
-    const isLoading = isAuthLoading || loaded.key !== requestKey;
+    const isLoading = isAuthLoading || (isAuthenticated && loaded.key !== requestKey);
     const reservationsPage = loaded.reservationsPage;
     const errorMessage = isLoading ? '' : loaded.errorMessage;
     const reservations = reservationsPage.content ?? [];
     const totalPages = reservationsPage.totalPages ?? 0;
+
+    // MyPageLayout 없이 단독 렌더링되더라도 비로그인 상태에서 스켈레톤이 유지되지 않도록 방어
+    if (!isAuthLoading && !isAuthenticated) {
+        return (
+            <section className="py-20 text-center">
+                <p className="text-sm text-gray-700">로그인 후 이용 가능한 서비스입니다.</p>
+                <Link
+                    to="/login"
+                    className="mt-4 inline-block rounded-lg bg-brand px-6 py-2.5 text-sm font-medium text-white hover:bg-brand/90"
+                >
+                    로그인
+                </Link>
+            </section>
+        );
+    }
 
     function handleStatusChange(nextStatus) {
         setStatus(nextStatus);
