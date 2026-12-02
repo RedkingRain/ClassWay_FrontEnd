@@ -10,6 +10,7 @@ import { CONTENT_HTML_CLASS, openContentLinkInNewTab } from '../../utils/content
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
 import StudyLectureSidebar from './StudyLectureSidebar.jsx';
+import StudyLectureQnaList from './StudyLectureQnaList.jsx';
 
 
 
@@ -267,6 +268,14 @@ function StudyLecturePage() {
                             </Link>
                         )}
                     </div>
+
+                    {/* 다음 강의로 가면 key가 바뀌어 쓰던 질문과 이전 강의 목록이 남지 않음 */}
+                    <StudyLectureQnaList
+                        key={lecture.lectureId}
+                        classId={lecture.classId}
+                        lectureId={lecture.lectureId}
+                        canWrite={!lecture.isTutor && user?.role !== 'ADMIN'}
+                    />
                 </article>
 
                 <StudyLectureSidebar
