@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Eye, EyeOff, FileText, Paperclip, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { API_BASE_URL } from '../../utils/auth.js';
 import TermsModal from '../common/TermsModal.jsx';
+import { getSocialErrorMessage, startSocial } from '../../utils/social.js';
 
 // 증빙 자료 업로드 제한 상수 (강사 가입 전용)
 const MAX_FILE_COUNT = 5;
@@ -32,6 +33,10 @@ function formatFileSize(bytes) {
 function Signup() {
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
+    // 소셜 가입 화면에서 취소하면 백엔드가 /signup?social_error=cancel로 돌려보냄
+    const [searchParams] = useSearchParams();
+    const socialNotice = getSocialErrorMessage(searchParams.get('social_error'));
+    const [isSocialMoving, setIsSocialMoving] = useState(false);
     // 숨겨진 <input type="file">을 '파일 첨부' 버튼 클릭으로 열기 위한 ref
     const fileInputRef = useRef(null);
 
@@ -109,6 +114,12 @@ function Signup() {
         setAgreeTerms(checked);
         setAgreePrivacy(checked);
         setMarketingAgree(checked);
+    }
+
+    // 화면이 넘어가기 전에 또 누르면 흐름 쿠키가 새로 만들어져 앞 요청이 실패함
+    function handleSocial(provider) {
+        setIsSocialMoving(true);
+        startSocial(provider, 'SIGNUP');
     }
 
     /**
@@ -423,6 +434,7 @@ function Signup() {
     return (
         <main className="mx-auto w-full max-w-[460px] px-4 py-12">
             <h1 className="mb-5 text-2xl font-bold text-gray-900">회원가입</h1>
+            {socialNotice && <p className="mb-5 text-sm text-red-600">{socialNotice}</p>}
 
             {/* 수강생 / 강사 전환 탭 (기본 선택: 수강생) */}
             <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-lg border border-gray-300 bg-white">
@@ -864,42 +876,52 @@ function Signup() {
                 </button>
             </form>
 
-            {/* 간편 가입 구분선 및 소셜 로그인 버튼 (연동 전 UI만 구성) */}
-            <div className="my-6 flex items-center gap-3 text-xs text-gray-400">
-                <span className="h-px flex-1 bg-gray-200" />
-                <span>간편 가입</span>
-                <span className="h-px flex-1 bg-gray-200" />
-            </div>
+            {/* 소셜 가입은 수강생만 가능해서 강사 탭에서는 숨김 */}
+            {activeTab === 'STUDENT' && (
+                <>
+                    <div className="my-6 flex items-center gap-3 text-xs text-gray-400">
+                        <span className="h-px flex-1 bg-gray-200" />
+                        <span>간편 가입</span>
+                        <span className="h-px flex-1 bg-gray-200" />
+                    </div>
 
-            <div className="space-y-2.5">
-                <button
-                    type="button"
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50"
-                >
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FEE500] text-[10px] font-bold text-[#191919]">
-                        K
-                    </span>
-                    <span>카카오로 시작하기</span>
-                </button>
-                <button
-                    type="button"
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50"
-                >
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#03C75A] text-[10px] font-bold text-white">
-                        N
-                    </span>
-                    <span>네이버로 시작하기</span>
-                </button>
-                <button
-                    type="button"
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50"
-                >
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-[11px] font-bold text-gray-700">
-                        G
-                    </span>
-                    <span>구글로 시작하기</span>
-                </button>
-            </div>
+                    <div className="space-y-2.5">
+                        <button
+                            type="button"
+                            onClick={() => handleSocial('kakao')}
+                            disabled={isSocialMoving}
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FEE500] text-[10px] font-bold text-[#191919]">
+                                K
+                            </span>
+                            <span>카카오로 시작하기</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleSocial('naver')}
+                            disabled={isSocialMoving}
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#03C75A] text-[10px] font-bold text-white">
+                                N
+                            </span>
+                            <span>네이버로 시작하기</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleSocial('google')}
+                            disabled={isSocialMoving}
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-[11px] font-bold text-gray-700">
+                                G
+                            </span>
+                            <span>구글로 시작하기</span>
+                        </button>
+                    </div>
+                </>
+            )}
 
             <p className="mt-6 text-center text-xs text-gray-500">
                 이미 계정이 있다면{' '}

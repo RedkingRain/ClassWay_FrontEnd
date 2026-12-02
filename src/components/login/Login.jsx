@@ -1,22 +1,29 @@
 import { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { API_BASE_URL } from "../../utils/auth.js";
 import { isSafeInternalLink } from "../../utils/link.js";
+import { getSocialErrorMessage, startSocial } from "../../utils/social.js";
 
 function Login() {
+    const location = useLocation();
+    const [searchParams] = useSearchParams();
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [message, setMessage] = useState("");
+    // 소셜 결과 화면이 넘긴 메시지, 또는 소셜 취소, 실패로 돌아온 주소의 안내를 처음 문구로
+    const [message, setMessage] = useState(
+        () => location.state?.socialMessage || getSocialErrorMessage(searchParams.get("social_error"))
+    );
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSocialMoving, setIsSocialMoving] = useState(false);
     const [isNotFoundModalOpen, setIsNotFoundModalOpen] = useState(false);
 
     const navigate = useNavigate();
     const { isAuthenticated, loginSuccess } = useAuth();
 
     // 로그인이 필요한 화면에서 보낸 돌아갈 주소, 남이 만든 링크로 다른 사이트에 가지 않게 우리 사이트 주소만 허용
-    const [searchParams] = useSearchParams();
     const returnUrl = searchParams.get("returnUrl");
     const nextPath = isSafeInternalLink(returnUrl) ? returnUrl : "/";
 
@@ -59,6 +66,12 @@ function Login() {
         }
 
         return true;
+    }
+
+    // 화면이 넘어가기 전에 또 누르면 흐름 쿠키가 새로 만들어져 앞 요청이 실패함
+    function handleSocial(provider) {
+        setIsSocialMoving(true);
+        startSocial(provider, "LOGIN");
     }
 
     async function handleSubmit(event) {
@@ -195,7 +208,9 @@ function Login() {
                     <button
                         type="button"
                         aria-label="카카오로 로그인"
-                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100"
+                        onClick={() => handleSocial("kakao")}
+                        disabled={isSocialMoving}
+                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="11" fill="#FEE500" />
@@ -213,7 +228,9 @@ function Login() {
                     <button
                         type="button"
                         aria-label="네이버로 로그인"
-                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100"
+                        onClick={() => handleSocial("naver")}
+                        disabled={isSocialMoving}
+                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="11" fill="#03C75A" />
@@ -229,7 +246,9 @@ function Login() {
                     <button
                         type="button"
                         aria-label="구글로 로그인"
-                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100"
+                        onClick={() => handleSocial("google")}
+                        disabled={isSocialMoving}
+                        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 transition hover:bg-gray-50 active:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
                             <path
