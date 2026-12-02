@@ -29,6 +29,8 @@ import MyPageLayout from './components/mypage/MyPageLayout.jsx';
 import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
 import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
 import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
+import StudyPostPage from "./components/study/StudyPostPage.jsx";
+import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
 
@@ -46,8 +48,10 @@ function App() {
                 <Route path="/classes" element={<ClassListPage />} />
                 <Route path="/classes/:classId" element={<ClassDetailPage />} />
                 <Route path="/study/:classId" element={<StudyDashboardPage />} />
-                    <Route path="/study/:classId/:lectureId" element={<StudyLecturePage />} />
-                    <Route path="/study/:classId/notice/:postId" element={<ReadyNotice title="공지 / 학습 자료" />} />
+                <Route path="/study/:classId/:lectureId" element={<StudyLecturePage />} />
+                <Route path="/study/:classId/notice/new" element={<StudyPostFormPage />} />
+                <Route path="/study/:classId/notice/:postId" element={<StudyPostPage />} />
+                <Route path="/study/:classId/notice/:postId/edit" element={<StudyPostFormPage />} />
                 <Route path="/study/:classId/:lectureId/edit" element={<StudyLectureFormPage />} />
                 <Route path="/carts" element={<CartPaymentPage />} />
                 <Route path="/payment/success" element={<PaymentSuccess />} />

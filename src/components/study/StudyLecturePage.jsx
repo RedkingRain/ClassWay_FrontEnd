@@ -4,10 +4,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { authFetch } from '../../utils/auth.js';
+import { requestStudyDelete } from '../../utils/studyDelete.js'
 import { toEmbedUrl } from '../../utils/format.js';
+import { CONTENT_HTML_CLASS, openContentLinkInNewTab } from '../../utils/contentHtml.js';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
 import StudyLectureSidebar from './StudyLectureSidebar.jsx';
+import StudyLectureQnaList from './StudyLectureQnaList.jsx';
 
 
 
@@ -44,6 +47,7 @@ function StudyLecturePage() {
     const loadState = loaded.key === requestKey ? loaded.state : 'loading';
     const lecture = loaded.lecture;
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     // 삭제 결과 안내창 (isDone이면 닫을 때 강의실로 이동)
     const [notice, setNotice] = useState(null);
 
@@ -96,20 +100,11 @@ function StudyLecturePage() {
 
     async function handleDelete() {
         setIsConfirmOpen(false);
-        try {
-            const response = await authFetch(
-                `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${encodeURIComponent(lectureId)}`,
-                { method: 'DELETE' },
-            );
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.success) {
-                setNotice({ title: '삭제하지 못했습니다.', message: result.message || '잠시 후 다시 시도해 주세요.', isDone: false });
-                return;
-            }
-            setNotice({ title: '삭제 완료 되었습니다.', message: '', isDone: true });
-        } catch {
-            setNotice({ title: '삭제하지 못했습니다.', message: '잠시 후 다시 시도해 주세요.', isDone: false });
-        }
+        setIsDeleting(true);
+        setNotice(await requestStudyDelete(
+            `/study/${encodeURIComponent(classId)}/lectures?lectureIds=${encodeURIComponent(lectureId)}`,
+        ));
+        setIsDeleting(false);
     }
 
     function closeNotice() {
@@ -119,14 +114,6 @@ function StudyLecturePage() {
             return;
         }
         setNotice(null);
-    }
-
-    // 서버가 저장할 때 target 속성을 지워서, 본문 링크를 누르면 강의 화면을 떠나지 않게 새 탭으로 엶
-    function handleContentClick(event) {
-        const link = event.target.closest('a');
-        if (!link) return;
-        event.preventDefault();
-        window.open(link.href, '_blank', 'noopener,noreferrer');
     }
 
     if (loadState === 'loading') {
@@ -202,7 +189,8 @@ function StudyLecturePage() {
                                 <button
                                     type="button"
                                     onClick={() => setIsConfirmOpen(true)}
-                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50"
+                                    disabled={isDeleting}
+                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-50"
                                 >
                                     삭제
                                 </button>
@@ -234,28 +222,27 @@ function StudyLecturePage() {
 
                             {safeHtml && (
                                 <div
-                                    // 강사가 쓴 HTML 태그에는 className을 붙일 수 없어서 바깥에서 안쪽 태그 모양을 정함
-                                    className="mt-8 leading-relaxed text-gray-700
-            [&_p]:mb-3
-            [&_strong]:font-bold [&_strong]:text-gray-900
-            [&_em]:italic
-            [&_h2]:mb-2 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-gray-900
-            [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:font-semibold [&_h3]:text-gray-900
-            [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5
-            [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5
-            [&_li]:mb-1
-            [&_a]:text-brand [&_a]:underline
-            [&_blockquote]:border-l-4 [&_blockquote]:border-gray-200 [&_blockquote]:pl-4 [&_blockquote]:text-gray-500
-            [&_img]:my-4 [&_img]:w-full [&_img]:rounded-xl"
+                                    className={`mt-8 ${CONTENT_HTML_CLASS}`}
                                     // 원본 content를 그대로 넣으면 XSS 위험이 있어서 정화한 HTML만 넣음
                                     dangerouslySetInnerHTML={{ __html: safeHtml }}
-                                    onClick={handleContentClick}
+                                    onClick={openContentLinkInNewTab}
                                 />
                             )}
                         </>
                     )}
 
-                    <div className="mt-10 flex items-end justify-between gap-4 border-t border-gray-200 pt-6">
+                    <div className="mt-10 flex items-center justify-between gap-4 text-sm">
+                        <p className="text-gray-500">실습 파일은 강의실의 공지 / 학습 자료 게시판에서 받을 수 있습니다.</p>
+                        <Link
+                            to={`/study/${lecture.classId}`}
+                            className="flex shrink-0 items-center gap-1 font-semibold text-gray-900 hover:underline"
+                        >
+                            학습 자료 바로가기
+                            <ChevronRight size={16} />
+                        </Link>
+                    </div>
+
+                    <div className="mt-6 flex items-end justify-between gap-4 border-t border-gray-200 pt-6">
                         {/* 없는 쪽은 빈 칸을 두어 반대쪽 버튼이 자기 자리에 남게 함 */}
                         {lecture.prevLecture ? (
                             <Link to={`/study/${lecture.classId}/${lecture.prevLecture.lectureId}`} className="group">
@@ -281,6 +268,14 @@ function StudyLecturePage() {
                             </Link>
                         )}
                     </div>
+
+                    {/* 다음 강의로 가면 key가 바뀌어 쓰던 질문과 이전 강의 목록이 남지 않음 */}
+                    <StudyLectureQnaList
+                        key={lecture.lectureId}
+                        classId={lecture.classId}
+                        lectureId={lecture.lectureId}
+                        canWrite={!lecture.isTutor && user?.role !== 'ADMIN'}
+                    />
                 </article>
 
                 <StudyLectureSidebar
