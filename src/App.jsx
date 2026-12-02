@@ -25,6 +25,10 @@ import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
+import MyPageLayout from './components/mypage/MyPageLayout.jsx';
+import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
+import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
+import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
 import StudyPostPage from "./components/study/StudyPostPage.jsx";
 import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 // 다른 팀원 페이지는 여기에 import 추가
@@ -53,6 +57,11 @@ function App() {
                 <Route path="/payment/success" element={<PaymentSuccess />} />
                 <Route path="/payment/fail" element={<PaymentFail />} />
                 <Route path="/order/complete" element={<OrderComplete />} />
+                <Route path="/my" element={<MyPageLayout />}>
+                    <Route path="orders" element={<PaymentHistoryPage />} />
+                    <Route path="orders/:orderNo" element={<OrderDetailPage />} />
+                    <Route path="orders/:orderNo/refund" element={<OrderRefundPage />} />
+                </Route>
                 {/* 고객센터 화면은 왼쪽 메뉴 틀(SupportLayout)을 한 번 더 씌움 */}
                 <Route element={<SupportLayout />}>
                 <Route path="/terms" element={<TermsPage />} />
