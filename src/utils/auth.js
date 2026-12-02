@@ -1,7 +1,11 @@
 export const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080';
+    import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
-const REFRESH_TOKEN_KEY = 'classway_refresh_token';
+// 리프레시 토큰은 HttpOnly 쿠키라 JS가 못 읽음 → 새로고침 때 복구할지 알기 위한 표시만 저장 (토큰 아님)
+const LOGIN_MARK_KEY = 'classway_logged_in';
+
+// 예전 버전이 localStorage에 남긴 리프레시 토큰 정리
+localStorage.removeItem('classway_refresh_token');
 
 // accessToken은 브라우저 스토리지에 저장하지 않고 JS 메모리에만 보관
 let accessToken = null;
@@ -16,33 +20,26 @@ export function getAccessToken() {
     return accessToken;
 }
 
-export function getRefreshToken() {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+export function hasLoginMark() {
+    return localStorage.getItem(LOGIN_MARK_KEY) === '1';
 }
 
-// 로그인 응답({ accessToken, refreshToken }) 저장
-export function saveTokens({ accessToken: newAccessToken, refreshToken }) {
+// 로그인 응답({ accessToken }) 저장, 리프레시 토큰은 서버가 쿠키로 넣어 줌
+export function saveTokens({ accessToken: newAccessToken }) {
     accessToken = newAccessToken || null;
-    if (refreshToken) {
-        localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    }
+    localStorage.setItem(LOGIN_MARK_KEY, '1');
 }
 
 export function clearAuth() {
     accessToken = null;
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(LOGIN_MARK_KEY);
 }
 
 async function requestNewAccessToken() {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-        throw new Error('리프레시 토큰이 없습니다.');
-    }
-
+    // 쿠키는 credentials: 'include'가 있어야 다른 포트(8080)로 함께 보내짐
     const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
+        credentials: 'include',
     });
 
     const result = await response.json().catch(() => ({}));
@@ -88,7 +85,7 @@ export async function authFetch(url, options = {}) {
         headers: requestHeaders,
     });
 
-    if (response.status === 401 && !_retry && (accessToken || getRefreshToken())) {
+    if (response.status === 401 && !_retry && (accessToken || hasLoginMark())) {
         try {
             await refreshAccessTokenOnce();
             return authFetch(url, { ...options, _retry: true });

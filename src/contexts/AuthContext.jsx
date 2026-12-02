@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    API_BASE_URL,
     authFetch,
     clearAuth,
     getAccessToken,
-    getRefreshToken,
+    hasLoginMark,
     refreshAccessTokenOnce,
     registerAuthExpiredHandler,
     saveTokens,
@@ -16,7 +15,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
-    const [isLoading, setIsLoading] = useState(() => Boolean(getRefreshToken()));
+    const [isLoading, setIsLoading] = useState(() => Boolean(hasLoginMark()));
 
     // GET /auth/me 호출 → { userId, email, name, role } 반환
     const fetchMe = useCallback(async ({ silentAuthError = false } = {}) => {
@@ -33,7 +32,7 @@ export function AuthProvider({ children }) {
 
     // 새로고침 시 refreshToken이 있으면 accessToken 재발급 후 /auth/me 복원
     useEffect(() => {
-        if (!getRefreshToken()) return;
+        if (!hasLoginMark()) return;
 
         let isMounted = true;
 
@@ -86,19 +85,20 @@ export function AuthProvider({ children }) {
 
     // 로그아웃: POST /auth/logout 호출 후 토큰 및 상태 초기화
     const logout = useCallback(async () => {
-        const currentAccessToken = getAccessToken();
-
         try {
-            if (currentAccessToken) {
-                await fetch(`${API_BASE_URL}/auth/logout`, {
+            if (getAccessToken() || hasLoginMark()) {
+                const response = await authFetch('/auth/logout', {
                     method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${currentAccessToken}`,
-                    },
+                    credentials: 'include',
+                    silentAuthError: true,
                 });
+
+                if (!response.ok) {
+                    throw new Error('서버 로그아웃에 실패했습니다.');
+                }
             }
         } catch {
-            // 서버 통신 실패 시에도 클라이언트 로그아웃 정상 진행
+            window.alert('서버 로그아웃을 완료하지 못했습니다.');
         } finally {
             clearAuth();
             setUser(null);
