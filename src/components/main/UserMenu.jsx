@@ -53,7 +53,7 @@ function UserMenu({ user, isLoading, onLogout }) {
                 {notificationButton}
                 <Link to="/my/posts/likes" className={textLinkClass}>찜 목록</Link>
                 <Link to="/carts" className={textLinkClass}>장바구니</Link>
-                <Link to="/my/account" className={textLinkClass}>마이페이지</Link>
+                <Link to="/my/classes" className={textLinkClass}>마이페이지</Link>
                 {logoutButton}
             </nav>
         );

@@ -33,6 +33,7 @@ import StudyPostPage from "./components/study/StudyPostPage.jsx";
 import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
+import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
 
@@ -60,6 +61,14 @@ function App() {
                 <Route path="/payment/fail" element={<PaymentFail />} />
                 <Route path="/order/complete" element={<OrderComplete />} />
                 <Route path="/my" element={<MyPageLayout />}>
+                    <Route
+                        path="classes"
+                        element={<ReservationHistoryPage />}
+                    />
+                    <Route
+                        path="classes/:reservationId/review"
+                        element={<ReadyNotice title="수강 후기 작성" />}
+                    />
                     <Route path="orders" element={<PaymentHistoryPage />} />
                     <Route path="orders/:orderNo" element={<OrderDetailPage />} />
                     <Route path="orders/:orderNo/refund" element={<OrderRefundPage />} />

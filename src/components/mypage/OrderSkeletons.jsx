@@ -210,3 +210,36 @@ export function OrderRefundSkeleton() {
         </div>
     );
 }
+
+// 4) 예약·수강 내역 목록 스켈레톤 (ReservationHistoryPage용)
+export function ReservationHistorySkeleton({ count = 4 }) {
+    return (
+        <ul
+            role="status"
+            aria-label="예약 및 수강 내역 불러오는 중"
+            className="animate-pulse divide-y divide-gray-200"
+        >
+            {Array.from({ length: count }).map((_, idx) => (
+                <li key={idx} className="flex items-center justify-between gap-4 py-6">
+                    <div className="flex min-w-0 flex-1 items-center gap-4">
+                        <div className="h-24 w-36 shrink-0 rounded-lg bg-gray-200" />
+                        <div className="min-w-0 flex-1 space-y-2.5">
+                            <div className="h-3.5 w-24 rounded bg-gray-200" />
+                            <div className="h-5 w-2/5 rounded bg-gray-200" />
+                            <div className="h-3.5 w-3/5 rounded bg-gray-100" />
+                            <div className="h-3.5 w-28 rounded bg-gray-100" />
+                        </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-2">
+                        <div className="h-9 w-24 rounded-lg bg-gray-200" />
+                        <div className="flex gap-2">
+                            <div className="h-9 w-24 rounded-lg bg-gray-100" />
+                            <div className="h-9 w-24 rounded-lg bg-gray-100" />
+                        </div>
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
