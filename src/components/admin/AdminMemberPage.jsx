@@ -7,6 +7,7 @@ import AdminSidebar from './AdminSidebar.jsx';
 import Dropdown from '../common/Dropdown.jsx';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
+import Pagination from '../common/Pagination.jsx';
 
 const PAGE_SIZE = 10;
 const ROLE_OPTIONS = [
@@ -34,6 +35,25 @@ async function requestMemberApi(path, options) {
 
 function MemberStatus({ status }) {
     return <span className={status === 'ACTIVE' ? 'font-medium text-point' : 'text-gray-400'}>{statusLabel(status)}</span>;
+}
+
+function revealCardBottom(card) {
+    if (card && card.getBoundingClientRect().bottom > window.innerHeight) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+}
+
+function MemberListSkeleton() {
+    return Array.from({ length: PAGE_SIZE }, (_, index) => (
+        <tr key={index} aria-hidden="true" className="h-[71px] animate-pulse border-b border-gray-100">
+            <td className="px-3"><div className="h-4 w-20 rounded bg-gray-200" /></td>
+            <td className="px-3"><div className="h-4 w-4/5 rounded bg-gray-100" /></td>
+            <td className="px-3"><div className="h-4 w-12 rounded bg-gray-200" /></td>
+            <td className="px-3"><div className="h-4 w-20 rounded bg-gray-100" /></td>
+            <td className="px-3"><div className="h-4 w-10 rounded bg-gray-200" /></td>
+            <td className="px-3"><div className="h-9 w-14 rounded-lg bg-gray-100" /></td>
+        </tr>
+    ));
 }
 
 function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleChange, onAction, isSubmitting }) {
@@ -115,6 +135,7 @@ function AdminMemberPage({ embedded = false }) {
     const { user, isLoading: isAuthLoading } = useAuth();
     const isAdmin = user?.role === 'ADMIN';
     const hasWarnedRef = useRef(false);
+    const pageTopRef = useRef(null);
     const detailCardRef = useRef(null);
     const requestedFocusIdRef = useRef(null);
     const [role, setRole] = useState('');
@@ -189,7 +210,7 @@ function AdminMemberPage({ embedded = false }) {
     useEffect(() => {
         if (detailState !== 'done' || requestedFocusIdRef.current !== activeId) return;
         requestedFocusIdRef.current = null;
-        detailCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        revealCardBottom(detailCardRef.current);
     }, [activeId, detailState]);
 
     function handleMemberDetailClick(memberId) {
@@ -197,7 +218,7 @@ function AdminMemberPage({ embedded = false }) {
         setSelectedId(memberId);
         if (memberId === activeId && detailState === 'done') {
             requestedFocusIdRef.current = null;
-            detailCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            revealCardBottom(detailCardRef.current);
         }
     }
 
@@ -208,8 +229,10 @@ function AdminMemberPage({ embedded = false }) {
     }
 
     function handlePageChange(nextPage) {
+        requestedFocusIdRef.current = null;
         setPage(nextPage);
         setSelectedId(null);
+        pageTopRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
 
     async function confirmAction() {
@@ -225,7 +248,7 @@ function AdminMemberPage({ embedded = false }) {
                 setAlert({ title: '권한 변경 완료', message: '회원의 계정 유형이 변경되었습니다.' });
             } else if (kind === 'password') {
                 await requestMemberApi(`/admin/members/${activeId}/password-reset`, { method: 'POST' });
-                setAlert({ title: '인증번호 발송 완료', message: '회원 이메일로 인증번호를 보냈습니다. 회원이 비밀번호 찾기 화면에서 새 비밀번호를 설정할 수 있습니다.' });
+                setAlert({ title: '비밀번호 초기화 완료', message: '새 임시 비밀번호를 회원 이메일로 보냈습니다. 기존 비밀번호는 사용할 수 없습니다.' });
             } else {
                 await requestMemberApi(`/admin/members/${activeId}`, { method: 'DELETE' });
                 setSelectedId(null);
@@ -244,7 +267,7 @@ function AdminMemberPage({ embedded = false }) {
     const confirmContent = pendingAction?.kind === 'role'
         ? { title: '권한을 변경하시겠습니까?', message: `${activeMember?.name || '회원'} 님의 계정 유형을 ${roleLabel(pendingAction.nextRole)}(으)로 변경합니다.`, label: '권한 변경' }
         : pendingAction?.kind === 'password'
-            ? { title: '비밀번호 초기화 안내', message: '회원 이메일로 3분간 유효한 인증번호를 발송합니다. 회원이 비밀번호 찾기 화면에서 직접 새 비밀번호를 설정합니다.', label: '인증번호 발송' }
+            ? { title: '비밀번호를 초기화하시겠습니까?', message: '기존 비밀번호가 즉시 무효화되고 새 임시 비밀번호가 회원 이메일로 발송됩니다. 비밀번호 찾기는 별도 이메일 인증을 거쳐 진행합니다.', label: '초기화 및 발송' }
             : { title: '계정을 삭제하시겠습니까?', message: '로그인이 차단되며 회원 정보와 주문·예약 기록은 보존됩니다. 진행 중인 예약 또는 결제 대기 주문이 있으면 삭제할 수 없습니다.', label: '계정 삭제' };
 
     if (!isAdmin) {
@@ -252,7 +275,7 @@ function AdminMemberPage({ embedded = false }) {
     }
 
     const content = (
-            <section className="min-w-0 flex-1">
+            <section ref={pageTopRef} className="min-w-0 flex-1 scroll-mt-6">
                 <h1 className="text-2xl font-bold text-gray-900">회원 관리</h1>
                 <p className="mt-4 text-sm text-gray-600">회원 계정을 조회하고 권한 변경, 비밀번호 초기화, 삭제를 처리합니다.</p>
 
@@ -270,15 +293,17 @@ function AdminMemberPage({ embedded = false }) {
                         />
                     </div>
                 </div>
-                <p className="mt-6 text-[15px] text-gray-900">회원 <strong className="font-semibold">{list?.totalCount ?? 0}</strong>명</p>
+                <p className="mt-6 text-[15px] text-gray-900">회원 {listState === 'loading' ? <span aria-hidden="true" className="inline-block h-4 w-6 animate-pulse rounded bg-gray-200 align-middle" /> : <strong className="font-semibold">{list?.totalCount ?? 0}</strong>}명</p>
 
                 <div className="mt-6 overflow-x-auto border-t border-gray-900">
+                    {listState === 'loading' && <p role="status" className="sr-only">회원 목록을 불러오는 중...</p>}
                     <table className="w-full min-w-[760px] table-fixed text-left text-sm">
                         <colgroup><col className="w-[20%]" /><col className="w-[34%]" /><col className="w-[10%]" /><col className="w-[14%]" /><col className="w-[10%]" /><col className="w-[12%]" /></colgroup>
                         <thead className="border-b border-gray-100 text-[13px] text-gray-500">
                             <tr><th className="px-3 py-3 font-normal">이름</th><th className="px-3 py-3 font-normal">이메일</th><th className="px-3 py-3 font-normal">권한</th><th className="px-3 py-3 font-normal">가입일</th><th className="px-3 py-3 font-normal">상태</th><th className="px-3 py-3 font-normal"><span className="sr-only">상세</span></th></tr>
                         </thead>
                         <tbody>
+                            {listState === 'loading' && <MemberListSkeleton />}
                             {members.map((member) => {
                                 const isDeleted = member.status !== 'ACTIVE';
                                 return (
@@ -294,19 +319,13 @@ function AdminMemberPage({ embedded = false }) {
                                     </tr>
                                 );
                             })}
-                            {listState !== 'done' && <tr><td colSpan={6} className="px-3 py-16 text-center text-gray-500">{listState === 'loading' ? '회원 목록을 불러오는 중...' : loadedList.message}</td></tr>}
+                            {listState === 'error' && <tr><td colSpan={6} className="px-3 py-16 text-center text-gray-500">{loadedList.message}</td></tr>}
                             {listState === 'done' && members.length === 0 && <tr><td colSpan={6} className="px-3 py-16 text-center text-gray-500">검색 결과가 없습니다.</td></tr>}
                         </tbody>
                     </table>
                 </div>
                 {listState === 'error' && <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-3 text-sm text-brand underline">다시 시도</button>}
-                {list && list.totalPages > 1 && (
-                    <nav aria-label="회원 목록 페이지" className="mt-5 flex items-center justify-center gap-4 text-sm">
-                        <button type="button" disabled={page === 0} onClick={() => handlePageChange(page - 1)} className="disabled:text-gray-400">이전</button>
-                        <span>{page + 1} / {list.totalPages}</span>
-                        <button type="button" disabled={page + 1 >= list.totalPages} onClick={() => handlePageChange(page + 1)} className="disabled:text-gray-400">다음</button>
-                    </nav>
-                )}
+                {list && list.totalPages > 1 && <Pagination page={page + 1} totalPages={list.totalPages} onChange={(number) => handlePageChange(number - 1)} />}
 
                 {activeId !== null && detailState === 'done' && <MemberDetail detail={loadedDetail.data} detailRef={detailCardRef} currentAdminId={user.userId} selectedRole={selectedRole} onRoleChange={setSelectedRole} onAction={setPendingAction} isSubmitting={isSubmitting} />}
                 {activeId !== null && detailState === 'loading' && <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-gray-500">회원 정보를 불러오는 중...</p>}

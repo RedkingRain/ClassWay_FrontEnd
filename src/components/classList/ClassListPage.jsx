@@ -1,12 +1,12 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import ClassCard from '../common/ClassCard.jsx';
 import CategoryIconRow from '../common/CategoryIconRow.jsx';
 import ClassListFilters from './ClassListFilters.jsx';
+import Pagination from '../common/Pagination.jsx';
 import { useApiData, useCategories } from '../../utils/api.js';
 
 const PAGE_SIZE = 20; // 한 페이지 개수 (4열 × 5줄)
-const PAGE_GROUP = 5; // 페이지 번호를 몇 개씩 묶어 보여줄지 (1~5, 6~10)
 const CLASS_TYPE_VALUES = ['OFFLINE', 'ONLINE'];
 const SORT_VALUES = ['popular', 'latest', 'rating'];
 
@@ -23,52 +23,6 @@ function EmptyResult({ message, children }) {
             <p className="mb-5 text-lg font-semibold text-gray-900">{message}</p>
             {children}
         </div>
-    );
-}
-
-// 페이지 번호 「‹ 이전 1 2 다음 ›」 (page는 화면 기준 1부터)
-function Pagination({ page, totalPages, onChange }) {
-    // 지금 페이지가 속한 묶음의 첫 번호 ~ 끝 번호 (예: 7페이지 → 6~10)
-    const start = Math.floor((page - 1) / PAGE_GROUP) * PAGE_GROUP + 1;
-    const end = Math.min(start + PAGE_GROUP - 1, totalPages);
-    const numbers = Array.from({ length: end - start + 1 }, (_, index) => start + index);
-
-    return (
-        <nav aria-label="페이지" className="mt-12 flex items-center justify-center gap-1">
-            <button
-                type="button"
-                onClick={() => onChange(page - 1)}
-                disabled={page === 1}
-                className="flex items-center px-3 py-2 text-sm text-gray-700 disabled:cursor-default disabled:text-gray-300"
-            >
-                <ChevronLeft size={16} />
-                이전
-            </button>
-            {numbers.map((number) => (
-                <button
-                    key={number}
-                    type="button"
-                    onClick={() => onChange(number)}
-                    aria-current={number === page ? 'page' : undefined}
-                    className={
-                        number === page
-                            ? 'h-9 w-9 rounded-lg bg-brand text-sm font-semibold text-white'
-                            : 'h-9 w-9 rounded-lg text-sm text-gray-700 hover:bg-brand-light'
-                    }
-                >
-                    {number}
-                </button>
-            ))}
-            <button
-                type="button"
-                onClick={() => onChange(page + 1)}
-                disabled={page >= totalPages}
-                className="flex items-center px-3 py-2 text-sm text-gray-700 disabled:cursor-default disabled:text-gray-300"
-            >
-                다음
-                <ChevronRight size={16} />
-            </button>
-        </nav>
     );
 }
 
