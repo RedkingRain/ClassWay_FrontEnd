@@ -35,6 +35,7 @@ function AlarmSettingPage() {
     const [loadError, setLoadError] = useState('');
     const [savingTypes, setSavingTypes] = useState([]);
     const [saveErrors, setSaveErrors] = useState({});
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         if (isAuthLoading || !isAuthenticated) return;
@@ -60,7 +61,12 @@ function AlarmSettingPage() {
         return () => {
             ignore = true;
         };
-    }, [isAuthLoading, isAuthenticated]);
+    }, [isAuthLoading, isAuthenticated, reloadKey]);
+
+    function handleRetry() {
+        setLoadError('');
+        setReloadKey((prev) => prev + 1);
+    }
 
     async function handleToggle(item) {
         const enabled = !settings[item.key];
@@ -91,7 +97,18 @@ function AlarmSettingPage() {
         <section>
             <h1 className="text-2xl font-semibold text-gray-900">알림 설정</h1>
 
-            {loadError && <p className="mt-4 text-sm text-red-600">{loadError}</p>}
+            {loadError && (
+                <div className="mt-4 flex items-center gap-3">
+                    <p className="text-sm text-red-600">{loadError}</p>
+                    <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                    >
+                        다시 시도
+                    </button>
+                </div>
+            )}
 
             <ul className="mt-6 max-w-2xl divide-y divide-gray-200 rounded-xl border border-gray-200">
                 {ALARM_ITEMS.map((item) => {
