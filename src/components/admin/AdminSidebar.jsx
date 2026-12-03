@@ -9,7 +9,7 @@ const ADMIN_MENUS = [
     { label: '강사 승인', path: '/admin/tutors' },
     { label: '회원 관리' },
     { label: '결제 · 환불' },
-    { label: '고객 문의' },
+    { label: '고객 문의', path: '/admin/inquiry' },
     { label: '카테고리 관리' },
     { label: '배너 관리' },
     { label: '쿠폰 관리' },

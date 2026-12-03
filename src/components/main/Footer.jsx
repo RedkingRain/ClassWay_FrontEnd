@@ -17,7 +17,7 @@ function Footer() {
                 </nav>
 
                 <address className="mt-6 space-y-1 text-xs not-italic leading-relaxed">
-                    <p>CLASSWAY | 대표: 김성목 김예빈 송세나</p>
+                    <p>CLASSWAY | 대표: 김성목 송세나</p>
                     <p>사업자등록번호: 000-00-00000 | 그린컴퓨터디자인학원</p>
                 </address>
             </div>
