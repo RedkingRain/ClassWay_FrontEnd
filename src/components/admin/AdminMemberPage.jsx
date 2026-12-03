@@ -170,7 +170,12 @@ function AdminMemberPage() {
         if (keyword) params.set('keyword', keyword);
         requestMemberApi(`/admin/members?${params}`)
             .then((data) => {
-                if (!ignore) setLoadedList({ key: listKey, state: 'done', data, message: '' });
+                if (ignore) return;
+                if (page > 0 && page >= data.totalPages) {
+                    setPage(Math.max(0, data.totalPages - 1));
+                    return;
+                }
+                setLoadedList({ key: listKey, state: 'done', data, message: '' });
             })
             .catch((error) => {
                 if (!ignore) setLoadedList({ key: listKey, state: 'error', data: null, message: error.message });
@@ -258,7 +263,7 @@ function AdminMemberPage() {
         ? { title: '권한을 변경하시겠습니까?', message: `${activeMember?.name || '회원'} 님의 계정 유형을 ${roleLabel(pendingAction.nextRole)}(으)로 변경합니다.`, label: '권한 변경' }
         : pendingAction?.kind === 'password'
             ? { title: '비밀번호를 초기화하시겠습니까?', message: '기존 비밀번호가 즉시 무효화되고 새 임시 비밀번호가 회원 이메일로 발송됩니다. 비밀번호 찾기는 별도 이메일 인증을 거쳐 진행합니다.', label: '초기화 및 발송' }
-            : { title: '계정을 삭제하시겠습니까?', message: '로그인이 차단되며 회원 정보와 주문·예약 기록은 보존됩니다. 진행 중인 예약 또는 결제 대기 주문이 있으면 삭제할 수 없습니다.', label: '계정 삭제' };
+            : { title: '계정을 삭제하시겠습니까?', message: '로그인이 차단되며 회원 정보와 주문·예약 기록은 보존됩니다. 공개 중인 클래스, 진행 중인 예약 또는 결제 대기 주문이 있으면 삭제할 수 없습니다.', label: '계정 삭제' };
 
     return (
             <section ref={pageTopRef} className="min-w-0 flex-1 scroll-mt-6">
