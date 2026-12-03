@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { authFetch } from '../../utils/auth.js';
+import { CONTENT_HTML_CLASS, openContentLinkInNewTab } from '../../utils/contentHtml.js';
 import AlertModal from '../common/AlertModal.jsx';
 
 // 한 페이지당 조회 건수 / 페이지 번호 그룹 크기 / 답변 최대 글자 수
@@ -516,13 +518,28 @@ function AdminInquiryPage() {
                                                 )}
                                             </div>
 
-                                            {/* 문의 제목 & 본문 (일반 텍스트) */}
+                                            {/* 문의 제목 & 본문 (HTML 에디터 작성분과 일반 텍스트 모두 대응) */}
                                             <h2 className="mt-2.5 text-base font-bold text-gray-900">
                                                 {inquiry.title}
                                             </h2>
-                                            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
-                                                {inquiry.content}
-                                            </p>
+                                            {/<[a-z][\s\S]*>/i.test(inquiry.content ?? '') ? (
+                                                <div
+                                                    onClick={(e) => {
+                                                        if (e.target.closest('a')) {
+                                                            e.stopPropagation();
+                                                            openContentLinkInNewTab(e);
+                                                        }
+                                                    }}
+                                                    className={`mt-2 break-words text-sm [&_p:last-child]:mb-0 ${CONTENT_HTML_CLASS}`}
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: DOMPurify.sanitize(inquiry.content ?? ''),
+                                                    }}
+                                                />
+                                            ) : (
+                                                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
+                                                    {inquiry.content}
+                                                </p>
+                                            )}
 
                                             {/* 첨부파일 목록 (주소는 노출하지 않고 파일명만 표시) */}
                                             {inquiry.files?.length > 0 && (
