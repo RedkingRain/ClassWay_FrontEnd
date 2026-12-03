@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { API_BASE_URL } from '../../utils/auth.js';
 import TermsModal from '../common/TermsModal.jsx';
 import { getSocialErrorMessage, startSocial } from '../../utils/social.js';
+import SocialLoginButtons from '../common/SocialLoginButtons.jsx';
 
 // 증빙 자료 업로드 제한 상수 (강사 가입 전용)
 const MAX_FILE_COUNT = 5;
@@ -885,41 +886,7 @@ function Signup() {
                         <span className="h-px flex-1 bg-gray-200" />
                     </div>
 
-                    <div className="space-y-2.5">
-                        <button
-                            type="button"
-                            onClick={() => handleSocial('kakao')}
-                            disabled={isSocialMoving}
-                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FEE500] text-[10px] font-bold text-[#191919]">
-                                K
-                            </span>
-                            <span>카카오로 시작하기</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleSocial('naver')}
-                            disabled={isSocialMoving}
-                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#03C75A] text-[10px] font-bold text-white">
-                                N
-                            </span>
-                            <span>네이버로 시작하기</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleSocial('google')}
-                            disabled={isSocialMoving}
-                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-[11px] font-bold text-gray-700">
-                                G
-                            </span>
-                            <span>구글로 시작하기</span>
-                        </button>
-                    </div>
+                    <SocialLoginButtons onSelect={handleSocial} disabled={isSocialMoving} />
                 </>
             )}
 
