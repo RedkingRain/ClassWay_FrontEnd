@@ -98,7 +98,7 @@ function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleC
                 <button
                     type="button"
                     disabled={!canEdit || isSubmitting || selectedRole === member.role}
-                    onClick={() => onAction({ kind: 'role', nextRole: selectedRole })}
+                    onClick={() => onAction({ kind: 'role', nextRole: selectedRole, memberId: member.userId, memberName: member.name })}
                     className="h-11 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     권한 저장
@@ -110,7 +110,7 @@ function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleC
                     type="button"
                     disabled={!canEdit || isSubmitting}
                     aria-busy={isResettingPassword}
-                    onClick={() => onAction({ kind: 'password' })}
+                    onClick={() => onAction({ kind: 'password', memberId: member.userId, memberName: member.name })}
                     className="h-11 rounded-lg border border-gray-300 px-4 text-sm text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {isResettingPassword ? '초기화 중...' : '비밀번호 초기화'}
@@ -118,7 +118,7 @@ function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleC
                 <button
                     type="button"
                     disabled={!canEdit || isSubmitting}
-                    onClick={() => onAction({ kind: 'delete' })}
+                    onClick={() => onAction({ kind: 'delete', memberId: member.userId, memberName: member.name })}
                     className="h-11 rounded-lg border border-red-600 px-4 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     계정 삭제
@@ -207,6 +207,7 @@ function AdminMemberPage() {
     }, [activeId, detailState]);
 
     function handleMemberDetailClick(memberId) {
+        setPendingAction(null);
         requestedFocusIdRef.current = memberId;
         setSelectedId(memberId);
         if (memberId === activeId && detailState === 'done') {
@@ -216,12 +217,14 @@ function AdminMemberPage() {
     }
 
     function handleRoleFilter(nextRole) {
+        setPendingAction(null);
         setRole(nextRole);
         setPage(0);
         setSelectedId(null);
     }
 
     function handlePageChange(nextPage) {
+        setPendingAction(null);
         requestedFocusIdRef.current = null;
         setPage(nextPage);
         setSelectedId(null);
@@ -229,10 +232,8 @@ function AdminMemberPage() {
     }
 
     async function confirmAction() {
-        if (!pendingAction || activeId === null || isSubmitting) return;
-        const { kind, nextRole } = pendingAction;
-        const memberId = activeId;
-        const memberName = loadedDetail.data?.member?.name || '회원';
+        if (!pendingAction || isSubmitting) return;
+        const { kind, nextRole, memberId, memberName } = pendingAction;
         setPendingAction(null);
         setSubmittingAction({ kind, memberId, memberName });
         try {
@@ -258,9 +259,8 @@ function AdminMemberPage() {
         }
     }
 
-    const activeMember = loadedDetail.data?.member;
     const confirmContent = pendingAction?.kind === 'role'
-        ? { title: '권한을 변경하시겠습니까?', message: `${activeMember?.name || '회원'} 님의 계정 유형을 ${roleLabel(pendingAction.nextRole)}(으)로 변경합니다.`, label: '권한 변경' }
+        ? { title: '권한을 변경하시겠습니까?', message: `${pendingAction.memberName} 님의 계정 유형을 ${roleLabel(pendingAction.nextRole)}(으)로 변경합니다.`, label: '권한 변경' }
         : pendingAction?.kind === 'password'
             ? { title: '비밀번호를 초기화하시겠습니까?', message: '기존 비밀번호가 즉시 무효화되고 새 임시 비밀번호가 회원 이메일로 발송됩니다. 비밀번호 찾기는 별도 이메일 인증을 거쳐 진행합니다.', label: '초기화 및 발송' }
             : { title: '계정을 삭제하시겠습니까?', message: '로그인이 차단되며 회원 정보와 주문·예약 기록은 보존됩니다. 공개 중인 클래스, 진행 중인 예약 또는 결제 대기 주문이 있으면 삭제할 수 없습니다.', label: '계정 삭제' };
