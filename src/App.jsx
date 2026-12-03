@@ -31,6 +31,8 @@ import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
 import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
 import StudyPostPage from "./components/study/StudyPostPage.jsx";
 import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
+import AdminLayout from './components/admin/AdminLayout.jsx';
+import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
@@ -76,7 +78,11 @@ function App() {
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/support/inquiry" element={<InquiryPage />} />
                 </Route>
-                <Route path="/admin/tutors" element={<AdminTutorApprovalPage />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<Navigate to="tutors" replace />} />
+                    <Route path="tutors" element={<AdminTutorApprovalPage />} />
+                    <Route path="inquiry" element={<AdminInquiryPage />} />
+                </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
                     <Route index element={<Navigate to="classes" replace />} />
                     <Route path="classes" element={<InstructorClassListPage />} />

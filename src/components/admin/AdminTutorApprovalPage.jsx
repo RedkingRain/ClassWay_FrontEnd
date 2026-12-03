@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext.jsx';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { authFetch } from '../../utils/auth.js';
-import AdminSidebar from './AdminSidebar.jsx';
 import TutorApplicationList from './TutorApplicationList.jsx';
 import TutorApplicationDetail from './TutorApplicationDetail.jsx';
 
@@ -41,22 +39,7 @@ function DetailMessage({ text }) {
 //  - /admin/tutors?status=PENDING            → 목록의 첫 번째 신청을 자동 선택
 //  - /admin/tutors?status=PENDING&tutorId=3  → 3번 신청 선택
 function AdminTutorApprovalPage() {
-    const navigate = useNavigate();
-    const { user, isLoading: isAuthLoading } = useAuth();
-    const isAdmin = user?.role === 'ADMIN';
-
-    // ── 1. 관리자 확인 ──────────────────────────────
-    // 새로고침 직후 로그인 복원(isAuthLoading)이 끝난 뒤에 판단
-    // 개발 모드(StrictMode)에서 alert가 두 번 뜨지 않게 한 번만 안내
-    const hasWarnedRef = useRef(false);
-    useEffect(() => {
-        if (isAuthLoading || isAdmin || hasWarnedRef.current) return;
-        hasWarnedRef.current = true;
-        alert('관리자만 접근할 수 있는 페이지입니다.');
-        navigate('/', { replace: true });
-    }, [isAuthLoading, isAdmin, navigate]);
-
-    // ── 2. 주소에서 지금 탭 · 선택한 신청 번호 읽기 ──
+    // ── 1. 주소에서 지금 탭 · 선택한 신청 번호 읽기 ──
     const [searchParams, setSearchParams] = useSearchParams();
     // 탭: 주소에 없거나 잘못된 값이면 승인 대기
     const statusParam = searchParams.get('status');
@@ -69,10 +52,9 @@ function AdminTutorApprovalPage() {
     const [reloadKey, setReloadKey] = useState(0);
     const reload = () => setReloadKey((key) => key + 1);
 
-    // ── 3. 탭 건수 (GET /admin/tutors/counts) ───────
+    // ── 2. 탭 건수 (GET /admin/tutors/counts) ───────
     const [counts, setCounts] = useState(null); // { pending, approved, rejected }
     useEffect(() => {
-        if (!isAdmin) return;
         let ignore = false; // 늦게 온 예전 응답 무시
 
         requestAdminApi('/admin/tutors/counts')
@@ -86,9 +68,9 @@ function AdminTutorApprovalPage() {
         return () => {
             ignore = true;
         };
-    }, [isAdmin, reloadKey]);
+    }, [reloadKey]);
 
-    // ── 4. 신청 목록 (GET /admin/tutors?status=) ────
+    // ── 3. 신청 목록 (GET /admin/tutors?status=) ────
     // 지금 보여줘야 할 목록의 「이름표」 = 탭 + 새로고침 번호
     const listKey = `${status}:${reloadKey}`;
     const [loadedList, setLoadedList] = useState({ key: null, state: 'loading', items: [], message: '' });
@@ -97,7 +79,6 @@ function AdminTutorApprovalPage() {
     const items = listState === 'done' ? loadedList.items : [];
 
     useEffect(() => {
-        if (!isAdmin) return;
         let ignore = false;
 
         requestAdminApi(`/admin/tutors?status=${status}`)
@@ -111,7 +92,7 @@ function AdminTutorApprovalPage() {
         return () => {
             ignore = true;
         };
-    }, [isAdmin, status, listKey]);
+    }, [status, listKey]);
 
     // 상세로 보여줄 신청: 주소에 고른 번호가 있으면 그것, 없으면 목록의 첫 번째 신청
     const selectedId = pickedId ?? (items.length > 0 ? items[0].tutorId : null);
@@ -121,13 +102,13 @@ function AdminTutorApprovalPage() {
         setSearchParams({ status, tutorId: String(tutorId) }, { replace: true });
     }
 
-    // ── 5. 신청 상세 (GET /admin/tutors/{tutorId}) ──
+    // ── 4. 신청 상세 (GET /admin/tutors/{tutorId}) ──
     const detailKey = `${selectedId}:${reloadKey}`;
     const [loadedDetail, setLoadedDetail] = useState({ key: null, state: 'loading', data: null, message: '' });
     const detailState = loadedDetail.key === detailKey ? loadedDetail.state : 'loading';
 
     useEffect(() => {
-        if (!isAdmin || selectedId === null) return; // 선택한 신청이 있을 때만 조회
+        if (selectedId === null) return; // 선택한 신청이 있을 때만 조회
         let ignore = false;
 
         requestAdminApi(`/admin/tutors/${selectedId}`)
@@ -150,7 +131,7 @@ function AdminTutorApprovalPage() {
         return () => {
             ignore = true;
         };
-    }, [isAdmin, selectedId, detailKey, status, setSearchParams]);
+    }, [selectedId, detailKey, status, setSearchParams]);
 
     // ── 6. 승인 · 반려 (PATCH) ──────────────────────
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -197,15 +178,6 @@ function AdminTutorApprovalPage() {
         }
     }
 
-    // 로그인 복원 중이거나 관리자가 아니면 화면을 그리지 않음 (관리자 아니면 위에서 메인으로 이동)
-    if (!isAdmin) {
-        return (
-            <main className="mx-auto max-w-6xl px-4 py-32 text-center text-gray-400">
-                {isAuthLoading ? '불러오는 중...' : ''}
-            </main>
-        );
-    }
-
     // 오른쪽 상세 자리에 보여줄 내용
     let detailContent;
     if (selectedId === null) {
@@ -230,11 +202,7 @@ function AdminTutorApprovalPage() {
     }
 
     return (
-        <main className="mx-auto flex max-w-6xl gap-12 px-4 py-10">
-            {/* 왼쪽: 관리자 메뉴 */}
-            <AdminSidebar adminName={user.name} />
-
-            <section className="min-w-0 flex-1">
+        <section className="min-w-0 flex-1">
                 {/* 1. 제목 */}
                 <h1 className="text-2xl font-bold text-gray-900">강사 승인</h1>
                 <p className="mt-3 text-sm text-gray-500">
@@ -279,7 +247,6 @@ function AdminTutorApprovalPage() {
                     <div className="min-w-0 flex-1">{detailContent}</div>
                 </div>
             </section>
-        </main>
     );
 }
 
