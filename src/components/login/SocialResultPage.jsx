@@ -26,7 +26,7 @@ function SocialResultPage() {
 
         // 서버 메시지는 주소에 싣지 않고 화면 상태로 넘김
         function goLogin(message) {
-            navigate('/login', { replace: true, state: { socialMessage: message } });
+            navigate('/login', { replace: true, state: { socialMessage: message, fromSocial: true } });
         }
 
         async function checkFlow() {
@@ -83,7 +83,7 @@ function SocialResultPage() {
                 message="이 계정으로 회원가입하시겠습니까?"
                 cancelLabel="아니요"
                 confirmLabel="가입하기"
-                onCancel={() => navigate('/login', { replace: true })}
+                onCancel={() => navigate('/login', { replace: true, state: { fromSocial: true } })}
                 onConfirm={() => setShowForm(true)}
             />
         );

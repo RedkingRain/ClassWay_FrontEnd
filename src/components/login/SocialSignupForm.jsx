@@ -52,7 +52,7 @@ function SocialSignupForm({ flow }) {
     const isAllAgreed = agreeTerms && agreePrivacy && marketingAgree;
 
     function goLoginExpired() {
-        navigate('/login', { replace: true, state: { socialMessage: SOCIAL_EXPIRED_MESSAGE } });
+        navigate('/login', { replace: true, state: { socialMessage: SOCIAL_EXPIRED_MESSAGE, fromSocial: true } });
     }
 
     function handleToggleAll(checked) {

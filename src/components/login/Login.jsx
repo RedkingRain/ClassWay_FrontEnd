@@ -4,7 +4,7 @@ import { AlertCircle } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { API_BASE_URL } from "../../utils/auth.js";
 import { isSafeInternalLink } from "../../utils/link.js";
-import { getSocialErrorMessage, startSocial } from "../../utils/social.js";
+import { getSocialErrorMessage, getSocialReturnUrl, startSocial } from "../../utils/social.js";
 
 function Login() {
     const location = useLocation();
@@ -25,7 +25,9 @@ function Login() {
 
     // 로그인이 필요한 화면에서 보낸 돌아갈 주소, 남이 만든 링크로 다른 사이트에 가지 않게 우리 사이트 주소만 허용
     const returnUrl = searchParams.get("returnUrl");
-    const nextPath = isSafeInternalLink(returnUrl) ? returnUrl : "/";
+    // 소셜 인증에서 돌아오면 주소에 returnUrl이 없어서, 떠나기 전에 저장한 주소를 씀
+    const isBackFromSocial = searchParams.has("social_error") || Boolean(location.state?.fromSocial);
+    const nextPath = isSafeInternalLink(returnUrl) ? returnUrl : isBackFromSocial ? getSocialReturnUrl() : "/";
 
     // 팝업이 열려있을 때 ESC 키로 닫기
     useEffect(() => {
@@ -71,7 +73,7 @@ function Login() {
     // 화면이 넘어가기 전에 또 누르면 흐름 쿠키가 새로 만들어져 앞 요청이 실패함
     function handleSocial(provider) {
         setIsSocialMoving(true);
-        startSocial(provider, "LOGIN", returnUrl);
+        startSocial(provider, "LOGIN", nextPath);
     }
 
     async function handleSubmit(event) {
