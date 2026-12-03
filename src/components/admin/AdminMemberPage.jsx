@@ -17,7 +17,7 @@ const ROLE_OPTIONS = [
 const EDIT_ROLE_OPTIONS = ROLE_OPTIONS.slice(1);
 
 const roleLabel = (role) => ROLE_OPTIONS.find((option) => option.value === role)?.label || role;
-const statusLabel = (status) => status === 'ACTIVE' ? '정상' : status === 'DISABLED' ? '삭제됨' : '탈퇴함';
+const statusLabel = (status) => status === 'ACTIVE' ? '정상' : status === 'DISABLED' ? '삭제됨' : '휴면';
 const formatDate = (value) => value ? value.slice(0, 10).replaceAll('-', '.') : '-';
 
 async function requestMemberApi(path, options) {
