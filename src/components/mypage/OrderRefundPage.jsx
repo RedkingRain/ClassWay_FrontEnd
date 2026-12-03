@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, ChevronLeft, HelpCircle, XCircle } from "lucide-react";
 import { authFetch } from "../../utils/auth.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
@@ -34,7 +34,9 @@ const ETC_REASON_VALUE = "기타 (직접 입력)";
 
 function OrderRefundPage() {
     const { orderNo } = useParams();
+    const location = useLocation();
     const navigate = useNavigate();
+    const preselectedOrderItemId = location.state?.orderItemId ?? null;
     const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
     // GET /payment/orders/{order_no}/order_detail 응답 ({ orderNo, orderedAt, items })
@@ -82,12 +84,24 @@ function OrderRefundPage() {
                             "취소 가능 항목을 불러오지 못했습니다.",
                     );
                 }
+                const loadedItems = result.data.items ?? [];
+                const initialSelectedIds =
+                    preselectedOrderItemId != null
+                        ? loadedItems
+                              .filter(
+                                  (item) =>
+                                      item.orderItemId ===
+                                          preselectedOrderItemId &&
+                                      item.refundable,
+                              )
+                              .map((item) => item.orderItemId)
+                        : [];
                 setLoaded({
                     key: requestKey,
                     orderDetail: result.data,
                     loadError: "",
                 });
-                setSelectedIds([]);
+                setSelectedIds(initialSelectedIds);
             })
             .catch((err) => {
                 if (ignore) return;
@@ -102,7 +116,7 @@ function OrderRefundPage() {
         return () => {
             ignore = true;
         };
-    }, [isAuthLoading, isAuthenticated, orderNo, requestKey]);
+    }, [isAuthLoading, isAuthenticated, orderNo, requestKey, preselectedOrderItemId]);
 
     const isLoading = isAuthLoading || loaded.key !== requestKey;
     const orderDetail = isLoading ? null : loaded.orderDetail;
