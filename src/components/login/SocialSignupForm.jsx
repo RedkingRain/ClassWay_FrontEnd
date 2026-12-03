@@ -30,7 +30,11 @@ function SocialSignupForm({ flow }) {
     const { loginSuccess } = useAuth();
 
     const [name, setName] = useState(flow.name || '');
-    const [nickname, setNickname] = useState(flow.nickname || '');
+    // 소셜 별명은 최대 20자라, 서버 규칙(2~10자)에 맞을 때만 미리 채움
+    const socialNickname = (flow.nickname || '').trim();
+    const [nickname, setNickname] = useState(
+        socialNickname.length >= 2 && socialNickname.length <= 10 ? socialNickname : ''
+    );
     const [email, setEmail] = useState(flow.email || '');
     const [phone, setPhone] = useState(flow.phone || '');
     const [code, setCode] = useState('');
