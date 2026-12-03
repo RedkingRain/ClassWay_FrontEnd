@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { authFetch } from '../../utils/auth.js';
-import AdminSidebar from './AdminSidebar.jsx';
 import Dropdown from '../common/Dropdown.jsx';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import AlertModal from '../common/AlertModal.jsx';
@@ -130,12 +128,8 @@ function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleC
     );
 }
 
-// AdminLayout 안에서는 embedded로 본문만 렌더링한다.
-function AdminMemberPage({ embedded = false }) {
-    const navigate = useNavigate();
-    const { user, isLoading: isAuthLoading } = useAuth();
-    const isAdmin = user?.role === 'ADMIN';
-    const hasWarnedRef = useRef(false);
+function AdminMemberPage() {
+    const { user } = useAuth();
     const pageTopRef = useRef(null);
     const detailCardRef = useRef(null);
     const requestedFocusIdRef = useRef(null);
@@ -149,16 +143,9 @@ function AdminMemberPage({ embedded = false }) {
     const [loadedList, setLoadedList] = useState({ key: null, state: 'loading', data: null, message: '' });
     const [loadedDetail, setLoadedDetail] = useState({ key: null, state: 'loading', data: null, message: '' });
     const [pendingAction, setPendingAction] = useState(null);
-    const [submittingKind, setSubmittingKind] = useState(null);
-    const isSubmitting = submittingKind !== null;
+    const [submittingAction, setSubmittingAction] = useState(null);
+    const isSubmitting = submittingAction !== null;
     const [alert, setAlert] = useState(null);
-
-    useEffect(() => {
-        if (embedded || isAuthLoading || isAdmin || hasWarnedRef.current) return;
-        hasWarnedRef.current = true;
-        window.alert('관리자만 접근할 수 있는 페이지입니다.');
-        navigate('/', { replace: true });
-    }, [embedded, isAuthLoading, isAdmin, navigate]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -177,7 +164,6 @@ function AdminMemberPage({ embedded = false }) {
         ? selectedId : members[0]?.userId ?? null;
 
     useEffect(() => {
-        if (!isAdmin) return;
         let ignore = false;
         const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
         if (role) params.set('role', role);
@@ -190,12 +176,12 @@ function AdminMemberPage({ embedded = false }) {
                 if (!ignore) setLoadedList({ key: listKey, state: 'error', data: null, message: error.message });
             });
         return () => { ignore = true; };
-    }, [isAdmin, role, keyword, page, reloadKey, listKey]);
+    }, [role, keyword, page, reloadKey, listKey]);
 
     const detailKey = `${activeId}:${reloadKey}`;
     const detailState = loadedDetail.key === detailKey ? loadedDetail.state : 'loading';
     useEffect(() => {
-        if (!isAdmin || activeId === null) return;
+        if (activeId === null) return;
         let ignore = false;
         requestMemberApi(`/admin/members/${activeId}`)
             .then((data) => {
@@ -207,7 +193,7 @@ function AdminMemberPage({ embedded = false }) {
                 if (!ignore) setLoadedDetail({ key: detailKey, state: 'error', data: null, message: error.message });
             });
         return () => { ignore = true; };
-    }, [isAdmin, activeId, detailKey]);
+    }, [activeId, detailKey]);
 
     useEffect(() => {
         if (detailState !== 'done' || requestedFocusIdRef.current !== activeId) return;
@@ -238,22 +224,24 @@ function AdminMemberPage({ embedded = false }) {
     }
 
     async function confirmAction() {
-        if (!pendingAction || activeId === null) return;
+        if (!pendingAction || activeId === null || isSubmitting) return;
         const { kind, nextRole } = pendingAction;
+        const memberId = activeId;
+        const memberName = loadedDetail.data?.member?.name || '회원';
         setPendingAction(null);
-        setSubmittingKind(kind);
+        setSubmittingAction({ kind, memberId, memberName });
         try {
             if (kind === 'role') {
-                await requestMemberApi(`/admin/members/${activeId}/role`, {
+                await requestMemberApi(`/admin/members/${memberId}/role`, {
                     method: 'PATCH', body: JSON.stringify({ role: nextRole }),
                 });
                 setAlert({ title: '권한 변경 완료', message: '회원의 계정 유형이 변경되었습니다.' });
             } else if (kind === 'password') {
-                await requestMemberApi(`/admin/members/${activeId}/password-reset`, { method: 'POST' });
-                setAlert({ title: '비밀번호 초기화 완료', message: '새 임시 비밀번호를 회원 이메일로 보냈습니다. 기존 비밀번호는 사용할 수 없습니다.' });
+                await requestMemberApi(`/admin/members/${memberId}/password-reset`, { method: 'POST' });
+                setAlert({ title: '비밀번호 초기화 완료', message: `${memberName} 님의 이메일로 새 임시 비밀번호를 보냈습니다. 기존 비밀번호는 사용할 수 없습니다.` });
             } else {
-                await requestMemberApi(`/admin/members/${activeId}`, { method: 'DELETE' });
-                setSelectedId(null);
+                await requestMemberApi(`/admin/members/${memberId}`, { method: 'DELETE' });
+                setSelectedId((current) => current === memberId ? null : current);
                 setAlert({ title: '계정 삭제 완료', message: '계정을 비활성화했습니다. 회원 정보와 주문·예약 기록은 보존됩니다.' });
             }
             setReloadKey((key) => key + 1);
@@ -261,7 +249,7 @@ function AdminMemberPage({ embedded = false }) {
             setAlert({ title: '처리 실패', message: error.message });
             if (error.status === 404 || error.status === 409) setReloadKey((key) => key + 1);
         } finally {
-            setSubmittingKind(null);
+            setSubmittingAction(null);
         }
     }
 
@@ -272,14 +260,11 @@ function AdminMemberPage({ embedded = false }) {
             ? { title: '비밀번호를 초기화하시겠습니까?', message: '기존 비밀번호가 즉시 무효화되고 새 임시 비밀번호가 회원 이메일로 발송됩니다. 비밀번호 찾기는 별도 이메일 인증을 거쳐 진행합니다.', label: '초기화 및 발송' }
             : { title: '계정을 삭제하시겠습니까?', message: '로그인이 차단되며 회원 정보와 주문·예약 기록은 보존됩니다. 진행 중인 예약 또는 결제 대기 주문이 있으면 삭제할 수 없습니다.', label: '계정 삭제' };
 
-    if (!isAdmin) {
-        return <main className="mx-auto max-w-6xl px-4 py-32 text-center text-gray-400">{isAuthLoading ? '불러오는 중...' : ''}</main>;
-    }
-
-    const content = (
+    return (
             <section ref={pageTopRef} className="min-w-0 flex-1 scroll-mt-6">
                 <h1 className="text-2xl font-bold text-gray-900">회원 관리</h1>
                 <p className="mt-4 text-sm text-gray-600">회원 계정을 조회하고 권한 변경, 비밀번호 초기화, 삭제를 처리합니다.</p>
+                {submittingAction?.kind === 'password' && <p role="status" className="mt-4 rounded-lg bg-brand-soft px-4 py-3 text-sm text-brand">{submittingAction.memberName} 님의 비밀번호를 초기화하는 중...</p>}
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Dropdown options={ROLE_OPTIONS} value={role} onChange={handleRoleFilter} label="권한 필터" className="w-[130px]" />
@@ -329,22 +314,13 @@ function AdminMemberPage({ embedded = false }) {
                 {listState === 'error' && <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-3 text-sm text-brand underline">다시 시도</button>}
                 {list && list.totalPages > 1 && <Pagination page={page + 1} totalPages={list.totalPages} onChange={(number) => handlePageChange(number - 1)} />}
 
-                {activeId !== null && detailState === 'done' && <MemberDetail detail={loadedDetail.data} detailRef={detailCardRef} currentAdminId={user.userId} selectedRole={selectedRole} onRoleChange={setSelectedRole} onAction={setPendingAction} isSubmitting={isSubmitting} isResettingPassword={submittingKind === 'password'} />}
+                {activeId !== null && detailState === 'done' && <MemberDetail detail={loadedDetail.data} detailRef={detailCardRef} currentAdminId={user.userId} selectedRole={selectedRole} onRoleChange={setSelectedRole} onAction={setPendingAction} isSubmitting={isSubmitting} isResettingPassword={submittingAction?.kind === 'password' && submittingAction.memberId === activeId} />}
                 {activeId !== null && detailState === 'loading' && <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-gray-500">회원 정보를 불러오는 중...</p>}
                 {activeId !== null && detailState === 'error' && <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-red-600">{loadedDetail.message}</p>}
 
                 {pendingAction && <ConfirmModal title={confirmContent.title} message={confirmContent.message} cancelLabel="취소" confirmLabel={confirmContent.label} onCancel={() => setPendingAction(null)} onConfirm={confirmAction} />}
                 <AlertModal isOpen={!!alert} title={alert?.title} message={alert?.message} onClose={() => setAlert(null)} />
             </section>
-    );
-
-    if (embedded) return content;
-
-    return (
-        <main className="mx-auto flex max-w-[1200px] gap-10 px-6 py-10 lg:[&_aside]:w-[220px]">
-            <AdminSidebar adminName={user.name} />
-            {content}
-        </main>
     );
 }
 
