@@ -32,7 +32,7 @@ function SocialSignupForm({ flow }) {
     const [name, setName] = useState(flow.name || '');
     const [nickname, setNickname] = useState(flow.nickname || '');
     const [email, setEmail] = useState(flow.email || '');
-    const [phone, setPhone] = useState('');
+    const [phone, setPhone] = useState(flow.phone || '');
     const [code, setCode] = useState('');
 
     const [isEmailVerified, setIsEmailVerified] = useState(Boolean(flow.emailVerified));
