@@ -18,6 +18,7 @@ import PaymentFail from './components/payment/PaymentFail.jsx';
 import OrderComplete from './components/payment/OrderComplete.jsx';
 import ClassListPage from "./components/classList/ClassListPage.jsx";
 import AdminTutorApprovalPage from './components/admin/AdminTutorApprovalPage.jsx';
+import AdminMemberPage from './components/admin/AdminMemberPage.jsx';
 import InstructorLayout from './components/instructor/InstructorLayout.jsx';
 import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
@@ -82,6 +83,7 @@ function App() {
                     <Route index element={<Navigate to="tutors" replace />} />
                     <Route path="tutors" element={<AdminTutorApprovalPage />} />
                     <Route path="inquiry" element={<AdminInquiryPage />} />
+                    <Route path="member" element={<AdminMemberPage />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
                     <Route index element={<Navigate to="classes" replace />} />
