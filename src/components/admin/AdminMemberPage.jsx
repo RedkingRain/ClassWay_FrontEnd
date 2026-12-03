@@ -56,7 +56,7 @@ function MemberListSkeleton() {
     ));
 }
 
-function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleChange, onAction, isSubmitting }) {
+function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleChange, onAction, isSubmitting, isResettingPassword }) {
     const { member, reservationCount, orderCount } = detail;
     const canEdit = member.status === 'ACTIVE' && member.userId !== currentAdminId;
 
@@ -111,10 +111,11 @@ function MemberDetail({ detail, detailRef, currentAdminId, selectedRole, onRoleC
                 <button
                     type="button"
                     disabled={!canEdit || isSubmitting}
+                    aria-busy={isResettingPassword}
                     onClick={() => onAction({ kind: 'password' })}
                     className="h-11 rounded-lg border border-gray-300 px-4 text-sm text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    비밀번호 초기화
+                    {isResettingPassword ? '초기화 중...' : '비밀번호 초기화'}
                 </button>
                 <button
                     type="button"
@@ -148,7 +149,8 @@ function AdminMemberPage({ embedded = false }) {
     const [loadedList, setLoadedList] = useState({ key: null, state: 'loading', data: null, message: '' });
     const [loadedDetail, setLoadedDetail] = useState({ key: null, state: 'loading', data: null, message: '' });
     const [pendingAction, setPendingAction] = useState(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submittingKind, setSubmittingKind] = useState(null);
+    const isSubmitting = submittingKind !== null;
     const [alert, setAlert] = useState(null);
 
     useEffect(() => {
@@ -239,7 +241,7 @@ function AdminMemberPage({ embedded = false }) {
         if (!pendingAction || activeId === null) return;
         const { kind, nextRole } = pendingAction;
         setPendingAction(null);
-        setIsSubmitting(true);
+        setSubmittingKind(kind);
         try {
             if (kind === 'role') {
                 await requestMemberApi(`/admin/members/${activeId}/role`, {
@@ -259,7 +261,7 @@ function AdminMemberPage({ embedded = false }) {
             setAlert({ title: '처리 실패', message: error.message });
             if (error.status === 404 || error.status === 409) setReloadKey((key) => key + 1);
         } finally {
-            setIsSubmitting(false);
+            setSubmittingKind(null);
         }
     }
 
@@ -327,7 +329,7 @@ function AdminMemberPage({ embedded = false }) {
                 {listState === 'error' && <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-3 text-sm text-brand underline">다시 시도</button>}
                 {list && list.totalPages > 1 && <Pagination page={page + 1} totalPages={list.totalPages} onChange={(number) => handlePageChange(number - 1)} />}
 
-                {activeId !== null && detailState === 'done' && <MemberDetail detail={loadedDetail.data} detailRef={detailCardRef} currentAdminId={user.userId} selectedRole={selectedRole} onRoleChange={setSelectedRole} onAction={setPendingAction} isSubmitting={isSubmitting} />}
+                {activeId !== null && detailState === 'done' && <MemberDetail detail={loadedDetail.data} detailRef={detailCardRef} currentAdminId={user.userId} selectedRole={selectedRole} onRoleChange={setSelectedRole} onAction={setPendingAction} isSubmitting={isSubmitting} isResettingPassword={submittingKind === 'password'} />}
                 {activeId !== null && detailState === 'loading' && <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-gray-500">회원 정보를 불러오는 중...</p>}
                 {activeId !== null && detailState === 'error' && <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-red-600">{loadedDetail.message}</p>}
 
