@@ -69,6 +69,7 @@ function AlarmSettingPage() {
     }
 
     async function handleToggle(item) {
+        if (savingTypes.includes(item.type)) return;
         const enabled = !settings[item.key];
         setSavingTypes((prev) => [...prev, item.type]);
         setSaveErrors((prev) => ({ ...prev, [item.type]: '' }));
@@ -136,9 +137,9 @@ function AlarmSettingPage() {
                                     role="switch"
                                     aria-checked={isOn}
                                     aria-labelledby={titleId}
-                                    disabled={isSaving}
+                                    aria-disabled={isSaving}
                                     onClick={() => handleToggle(item)}
-                                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${
                                         isOn ? 'bg-point' : 'bg-gray-300'
                                     }`}
                                 >
