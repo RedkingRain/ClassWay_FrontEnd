@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { authFetch } from '../../utils/auth.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
@@ -19,7 +19,7 @@ export default function PaymentSuccess() {
     const orderId = searchParams.get('orderId');
     const amount = Number(searchParams.get('amount'));
 
-    const applyConfirmResponse = (data, fallbackOrderNo) => {
+    const applyConfirmResponse = useCallback((data, fallbackOrderNo) => {
         const status = data?.status || 'PROCESSING';
         setOrderData({
             orderNo: data?.orderNo || fallbackOrderNo,
@@ -33,7 +33,7 @@ export default function PaymentSuccess() {
             paymentStatus: data?.paymentStatus || '처리 중',
         });
         setViewStatus(status);
-    };
+    }, [amount]);
 
     useEffect(() => {
         // 리다이렉트 직후 AuthContext 세션 복구(/auth/refresh) 완료 전에는 대기하여 401 재시도 방지
@@ -89,7 +89,7 @@ export default function PaymentSuccess() {
         }
 
         confirmOrder();
-    }, [authLoading, paymentKey, orderId, amount, navigate]);
+    }, [authLoading, paymentKey, orderId, amount, navigate, applyConfirmResponse]);
 
     // [상태 다시 확인] 버튼 핸들러: GET /payment/orders/{order_no}/status
     const handleRecheckStatus = async () => {
