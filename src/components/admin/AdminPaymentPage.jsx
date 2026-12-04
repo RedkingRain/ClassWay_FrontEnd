@@ -186,6 +186,13 @@ function PaymentOrderDetail({ detail, detailRef }) {
                 ))}
             </div>
 
+            {orderSummary.failReason && (
+                <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-5 text-sm">
+                    <p className="font-semibold text-red-700">결제 실패 사유</p>
+                    <p className="mt-1.5 text-[13px] text-gray-800">{orderSummary.failReason}</p>
+                </div>
+            )}
+
             {/* 3. 결제 클래스 목록 */}
             <div className="mt-8">
                 <h3 className="text-sm font-semibold text-gray-900">결제 클래스 목록 ({orderItems.length}건)</h3>
@@ -272,6 +279,7 @@ function AdminPaymentPage() {
     const [page, setPage] = useState(0);
     const [selectedOrderNo, setSelectedOrderNo] = useState(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const [detailReloadKey, setDetailReloadKey] = useState(0);
 
     const [loadedList, setLoadedList] = useState({ key: null, state: 'loading', data: null, message: '' });
     const [loadedDetail, setLoadedDetail] = useState({ key: null, state: 'loading', data: null, message: '' });
@@ -319,7 +327,7 @@ function AdminPaymentPage() {
         };
     }, [status, keyword, page, reloadKey, listKey]);
 
-    const detailKey = `${activeOrderNo}:${reloadKey}`;
+    const detailKey = `${activeOrderNo}:${reloadKey}:${detailReloadKey}`;
     const detailState = loadedDetail.key === detailKey ? loadedDetail.state : 'loading';
 
     useEffect(() => {
@@ -477,13 +485,15 @@ function AdminPaymentPage() {
             </div>
 
             {listState === 'error' && (
-                <button
-                    type="button"
-                    onClick={() => setReloadKey((key) => key + 1)}
-                    className="mt-3 text-sm text-brand underline"
-                >
-                    다시 시도
-                </button>
+                <div className="mt-4 text-center">
+                    <button
+                        type="button"
+                        onClick={() => setReloadKey((key) => key + 1)}
+                        className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        다시 시도
+                    </button>
+                </div>
             )}
 
             {list && list.totalPages > 1 && (
@@ -500,9 +510,16 @@ function AdminPaymentPage() {
                 <PaymentOrderDetail detail={loadedDetail.data} detailRef={detailCardRef} />
             )}
             {activeOrderNo !== null && detailState === 'error' && (
-                <p className="mt-6 rounded-xl border border-gray-200 p-12 text-center text-sm text-red-600">
-                    {loadedDetail.message}
-                </p>
+                <div className="mt-6 rounded-xl border border-gray-200 bg-white p-12 text-center">
+                    <p className="text-sm text-red-600">{loadedDetail.message}</p>
+                    <button
+                        type="button"
+                        onClick={() => setDetailReloadKey((key) => key + 1)}
+                        className="mt-4 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        다시 시도
+                    </button>
+                </div>
             )}
         </section>
     );
