@@ -12,6 +12,7 @@ import MainPage from './components/main/MainPage.jsx';
 import Login from './components/login/Login.jsx'
 import FindAccountPage from './components/login/FindAccountPage.jsx';
 import Signup from './components/signup/Signup.jsx';
+import SocialResultPage from './components/login/SocialResultPage.jsx';
 import CartPaymentPage from './components/cart/CartPaymentPage.jsx';
 import PaymentSuccess from './components/payment/PaymentSuccess.jsx';
 import PaymentFail from './components/payment/PaymentFail.jsx';
@@ -48,6 +49,7 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/login/find_account" element={<FindAccountPage />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/auth/social/result" element={<SocialResultPage />} />
                 <Route path="/classes" element={<ClassListPage />} />
                 <Route path="/classes/:classId" element={<ClassDetailPage />} />
                 <Route path="/study/:classId" element={<StudyDashboardPage />} />
