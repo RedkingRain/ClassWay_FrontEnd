@@ -35,6 +35,7 @@ import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
+import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
 
@@ -74,6 +75,7 @@ function App() {
                     <Route path="orders" element={<PaymentHistoryPage />} />
                     <Route path="orders/:orderNo" element={<OrderDetailPage />} />
                     <Route path="orders/:orderNo/refund" element={<OrderRefundPage />} />
+                    <Route path="alarm" element={<AlarmSettingPage />} />
                 </Route>
                 {/* 고객센터 화면은 왼쪽 메뉴 틀(SupportLayout)을 한 번 더 씌움 */}
                 <Route element={<SupportLayout />}>
