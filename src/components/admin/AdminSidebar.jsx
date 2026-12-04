@@ -7,7 +7,7 @@ const ADMIN_MENUS = [
     { label: '운영 통계' },
     { label: '클래스 관리' },
     { label: '강사 승인', path: '/admin/tutors' },
-    { label: '회원 관리' },
+    { label: '회원 관리', path: '/admin/member' },
     { label: '결제 · 환불' },
     { label: '고객 문의', path: '/admin/inquiry' },
     { label: '카테고리 관리' },
