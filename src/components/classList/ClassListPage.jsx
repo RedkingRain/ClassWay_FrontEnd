@@ -4,6 +4,7 @@ import ClassCard from '../common/ClassCard.jsx';
 import CategoryIconRow from '../common/CategoryIconRow.jsx';
 import ClassListFilters from './ClassListFilters.jsx';
 import Pagination from '../common/Pagination.jsx';
+import ClassGridSkeleton from '../common/ClassGridSkeleton.jsx';
 import { useApiData, useCategories } from '../../utils/api.js';
 
 const PAGE_SIZE = 20; // 한 페이지 개수 (4열 × 5줄)
@@ -169,7 +170,7 @@ function ClassListPage() {
 
             {/* 9. 목록 상태 (위에서부터 맞는 것 하나만) */}
             {state === 'loading' && classes.length === 0 && (
-                <p className="py-20 text-center text-gray-400">불러오는 중...</p>
+                <ClassGridSkeleton count={PAGE_SIZE} />
             )}
             {state === 'error' && (
                 <p className="py-20 text-center text-gray-400">클래스 목록을 불러오지 못했습니다.</p>

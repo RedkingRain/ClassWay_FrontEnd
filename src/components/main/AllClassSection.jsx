@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import ClassCard from '../common/ClassCard.jsx';
 import ClassTypeTabs from '../common/ClassTypeTabs.jsx';
+import ClassGridSkeleton from '../common/ClassGridSkeleton.jsx';
 import { useApiData } from '../../utils/api.js';
 
 // 4개씩 2줄이라 8개
@@ -47,7 +48,7 @@ function AllClassSection() {
             </div>
 
             {state === 'loading' && classes.length === 0 && (
-                <p className="py-20 text-center text-gray-400">불러오는 중...</p>
+                <ClassGridSkeleton count={MAIN_CLASS_COUNT} />
             )}
             {state === 'error' && (
                 <p className="py-20 text-center text-gray-400">클래스 목록을 불러오지 못했습니다.</p>
