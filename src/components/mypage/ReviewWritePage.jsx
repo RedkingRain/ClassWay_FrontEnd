@@ -5,8 +5,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { formatDateWithDay, formatTime, toDateKey } from '../../utils/format.js';
 import defaultBanner from '../../assets/classway-default-banner.png';
 
-function ReviewWritePage() {
-    const { reservationId } = useParams();
+function ReviewWriteForm({ reservationId }) {
     const navigate = useNavigate();
     const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
     const [context, setContext] = useState(null);
@@ -143,6 +142,11 @@ function ReviewWritePage() {
             )}
         </section>
     );
+}
+
+function ReviewWritePage() {
+    const { reservationId } = useParams();
+    return <ReviewWriteForm key={reservationId} reservationId={reservationId} />;
 }
 
 export default ReviewWritePage;
