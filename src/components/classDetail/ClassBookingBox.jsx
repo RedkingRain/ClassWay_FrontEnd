@@ -216,7 +216,7 @@ function ClassBookingBox({ detail }) {
                 <>
                     <p className="mb-2 text-sm font-semibold text-gray-900">날짜</p>
                     {scheduleLoadState === 'loading' ? (
-                        <p className="rounded-lg bg-gray-50 py-3 text-center text-sm text-gray-500">일정을 불러오는 중...</p>
+                        <div role="status" aria-label="일정 불러오는 중" className="h-11 animate-pulse rounded-lg bg-gray-200" />
                     ) : scheduleLoadState === 'error' ? (
                         <p className="rounded-lg bg-gray-50 py-3 text-center text-sm text-gray-500">일정을 불러오지 못했습니다. 새로고침해 주세요.</p>
                     ) : availableDateKeys.length > 0 ? (
