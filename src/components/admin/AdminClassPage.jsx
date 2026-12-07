@@ -124,6 +124,11 @@ function AdminClassPage() {
     }
 
     const categoryOptions = [{ value: '', label: '전체 카테고리' }, ...categories.map((item) => ({ value: String(item.categoryId), label: item.name }))];
+    const confirmLabel = pending?.toStatus === 'DRAFT'
+        ? '반려'
+        : pending?.fromStatus === 'PENDING' && pending.toStatus === 'HIDDEN'
+            ? '승인'
+            : STATUS_OPTIONS.find((option) => option.value === pending?.toStatus)?.label ?? '확인';
     const description = pending?.toStatus === 'STOPPED'
         ? '신규 예약과 결제가 막히고, 강사가 다시 판매할 수 없습니다.\n' +
       (pending.classType === 'OFFLINE'
@@ -192,7 +197,7 @@ function AdminClassPage() {
             {viewState === 'done' && list.data.totalPages > 1 && <Pagination page={page} totalPages={list.data.totalPages} onChange={setPage} />}
 
             {/* TODO :: ConfirmModal 내 Confirm 버튼 빨갛게 (#DC2626)*/}
-            {pending && <ConfirmModal title={`${pending.title} 상태 변경`} message={description} confirmLabel={submitting ? '처리 중...' : '판매 중지'} onCancel={() => { if (!submitting) setPending(null); }} onConfirm={confirmStatus} cancelLabel={"취소"}/>}
+            {pending && <ConfirmModal title={`${pending.title} 상태 변경`} message={description} confirmLabel={submitting ? '처리 중...' : confirmLabel} onCancel={() => { if (!submitting) setPending(null); }} onConfirm={confirmStatus} cancelLabel="취소"/>}
             {/* TODO :: AlertModal 내 새로고침 버튼 추가*/}
             <AlertModal isOpen={Boolean(alert)} title="상태 변경 실패" message={alert?.message} onClose={() => setAlert(null)} />
         </section>
