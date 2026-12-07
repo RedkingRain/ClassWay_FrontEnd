@@ -149,7 +149,17 @@ function AlarmMenu() {
                     </div>
 
                     {loadState === 'loading' ? (
-                        <p className="py-12 text-center text-sm text-gray-400">불러오는 중...</p>
+                        <ul role="status" aria-label="알림 불러오는 중" className="animate-pulse">
+                            {[0, 1, 2].map((index) => (
+                                <li key={index} className="flex gap-3 border-b border-gray-100 px-6 py-5">
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0" />
+                                    <span className="flex-1">
+                                        <span className="block h-3 w-24 rounded bg-gray-200" />
+                                        <span className="mt-2 block h-4 w-4/5 rounded bg-gray-200" />
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
                     ) : loadState === 'error' ? (
                         <p className="py-12 text-center text-sm text-gray-400">알림을 불러오지 못했습니다.</p>
                     ) : alarms.length === 0 ? (
