@@ -5,7 +5,7 @@ const MY_PAGE_MENUS = [
     { label: '예약 · 수강 내역', to: '/my/classes' },
     { label: '회원정보 관리', to: '/my/account' },
     { label: '결제 내역', to: '/my/orders' },
-    { label: '찜 · 후기 · 문의', to: '/my/posts/likes' },
+    { label: '찜 · 후기 · 문의', to: '/my/posts' },
     { label: '알림 설정', to: '/my/alarm' },
     { label: '쿠폰 · 포인트', to: '/my/coupons' },
 ];

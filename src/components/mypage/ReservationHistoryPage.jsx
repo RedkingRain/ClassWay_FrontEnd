@@ -299,18 +299,18 @@ function ReservationHistoryPage() {
                                                 </button>
                                             )}
 
-                                            <button
-                                                type="button"
-                                                disabled={!canWriteReview}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/my/classes/${encodeURIComponent(item.reservationId)}/review`
-                                                    )
-                                                }
-                                                className="h-9 min-w-[96px] rounded-lg border border-gray-300 bg-white px-4 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
-                                            >
-                                                후기 작성
-                                            </button>
+                                            {item.hasReview ? (
+                                                <span className="flex h-9 min-w-[96px] items-center justify-center text-xs text-gray-500">작성 완료</span>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    disabled={!canWriteReview}
+                                                    onClick={() => navigate(`/my/classes/${encodeURIComponent(item.reservationId)}/review`)}
+                                                    className="h-9 min-w-[96px] rounded-lg border border-gray-300 bg-white px-4 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                                                >
+                                                    후기 작성
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 </li>
