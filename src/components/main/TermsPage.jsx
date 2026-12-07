@@ -80,7 +80,15 @@ function TermsPage() {
             </div>
 
             {terms.state === 'loading' && (
-                <p className="py-20 text-center text-sm text-gray-400">약관을 불러오는 중입니다...</p>
+                <div role="status" aria-label="약관 불러오는 중" className="mt-8 animate-pulse">
+                    <div className="h-7 w-1/3 rounded bg-gray-200" />
+                    <div className="mt-2 h-4 w-32 rounded bg-gray-200" />
+                    <div className="mt-6 space-y-3">
+                        {['w-full', 'w-full', 'w-11/12', 'w-full', 'w-4/5', 'w-full', 'w-2/3'].map((width, index) => (
+                            <div key={index} className={`h-4 rounded bg-gray-200 ${width}`} />
+                        ))}
+                    </div>
+                </div>
             )}
 
             {terms.state === 'error' && (
