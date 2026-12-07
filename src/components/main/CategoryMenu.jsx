@@ -90,7 +90,17 @@ function CategoryMenu() {
 
                             {/* 카테고리 5 × 2 격자 (받는 중, 실패, 없음은 안내 문구) */}
                             {categoryState === 'loading' ? (
-                                <p className="mt-5 text-sm text-gray-400">카테고리를 불러오는 중...</p>
+                                <ul role="status" aria-label="카테고리 불러오는 중" className="mt-5 grid animate-pulse grid-cols-5 gap-2">
+                                    {Array.from({ length: 10 }, (_, index) => (
+                                        <li key={index} className="flex items-center gap-3 p-3">
+                                            <span className="h-9 w-9 shrink-0 rounded-[10px] bg-gray-200" />
+                                            <span className="flex-1">
+                                                <span className="block h-4 w-14 rounded bg-gray-200" />
+                                                <span className="mt-1.5 block h-3 w-12 rounded bg-gray-200" />
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
                             ) : categoryState === 'error' ? (
                                 <p className="mt-5 text-sm text-gray-400">카테고리를 불러오지 못했습니다.</p>
                             ) : categories.length > 0 ? (
