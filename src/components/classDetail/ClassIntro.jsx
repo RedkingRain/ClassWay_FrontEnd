@@ -50,7 +50,7 @@ function ClassIntro({ detail }) {
                     <h3 className="text-lg font-semibold text-gray-900">수업 장소</h3>
                     <p className="mt-2 flex items-center gap-1.5 text-gray-700">
                         <MapPin size={16} className="shrink-0 text-gray-500" />
-                        {address.replaceAll('|', ' ')}
+                        {address?.replaceAll('|', ' ')}
                     </p>
                     <ClassLocationMap key={address} address={address} />
                 </div>
