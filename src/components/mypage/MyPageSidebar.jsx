@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 
 const MY_PAGE_MENUS = [
     { label: '예약 · 수강 내역', to: '/my/classes' },
-    { label: '회원정보 관리', to: '/my/account' },
+    { label: '회원정보 관리', to: '/auth/account' },
     { label: '결제 내역', to: '/my/orders' },
     { label: '찜 · 후기 · 문의', to: '/my/posts/likes' },
     { label: '알림 설정', to: '/my/alarm' },
@@ -11,11 +11,11 @@ const MY_PAGE_MENUS = [
 ];
 
 // 마이페이지 좌측 프로필 및 메뉴 사이드바
-function MyPageSidebar({ userName, role }) {
+function MyPageSidebar({ userName, role, wide = false }) {
     const roleLabel = role === 'TUTOR' ? '강사' : '수강생';
 
     return (
-        <aside className="md:w-48 md:shrink-0">
+        <aside className={`${wide ? 'md:w-[220px]' : 'md:w-48'} md:shrink-0`}>
             <div className="flex items-center gap-3 pb-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600">
                     {userName?.slice(0, 1) || 'M'}
