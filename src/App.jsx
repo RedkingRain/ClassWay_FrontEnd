@@ -40,6 +40,7 @@ import AdminClassPage from './components/admin/AdminClassPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
 import MyReviewPage from './components/mypage/MyReviewPage.jsx';
 import MyWishPage from './components/mypage/MyWishPage.jsx';
+import MyClassQnaPage from './components/mypage/MyClassQnaPage.jsx';
 import MyPostsLayout from './components/mypage/MyPostsLayout.jsx';
 import ReviewWritePage from './components/mypage/ReviewWritePage.jsx';
 import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
@@ -83,6 +84,7 @@ function App() {
                         <Route index element={<Navigate to="likes" replace />} />
                         <Route path="likes" element={<MyWishPage />} />
                         <Route path="reviews" element={<MyReviewPage />} />
+                        <Route path="questions" element={<MyClassQnaPage />} />
                     </Route>
                     <Route path="orders" element={<PaymentHistoryPage />} />
                     <Route path="orders/:orderNo" element={<OrderDetailPage />} />

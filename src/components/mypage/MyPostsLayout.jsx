@@ -3,7 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 const POST_TABS = [
     { label: '찜 목록', path: '/my/posts/likes', enabled: true },
     { label: '후기', path: '/my/posts/reviews', enabled: true },
-    { label: '문의', path: '/my/posts/inquiries', enabled: false },
+    { label: '문의', path: '/my/posts/questions', enabled: true },
 ];
 
 function MyPostsLayout() {
