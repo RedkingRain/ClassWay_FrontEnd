@@ -88,7 +88,7 @@ function MyAccountPage() {
                 <button type="submit" disabled={isSaving} className="h-14 w-full rounded-lg bg-brand text-sm font-medium text-white disabled:opacity-60">{isSaving ? '저장 중...' : '저장'}</button>
             </form>
             <div className="overflow-hidden rounded-[14px] border border-[#ddd] text-sm text-[#1a1a1a]">
-                {profile.provider === 'LOCAL' ? <Link to="/login/find_account?tab=pass" className="flex items-center justify-between border-b border-[#eee] px-6 py-5 hover:bg-gray-50">
+                {profile.provider === 'LOCAL' ? <Link to="/auth/account/password" className="flex items-center justify-between border-b border-[#eee] px-6 py-5 hover:bg-gray-50">
                     <span>비밀번호 변경</span><span aria-hidden="true">›</span>
                 </Link> : <div className="flex items-center justify-between border-b border-[#eee] px-6 py-5 text-[#5c5c5c]">
                     <span>비밀번호 변경<span className="mt-1 block text-xs">소셜 로그인 계정은 사용할 수 없습니다</span></span><span aria-hidden="true">›</span>

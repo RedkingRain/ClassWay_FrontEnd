@@ -30,6 +30,7 @@ import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
 import MyPageLayout from './components/mypage/MyPageLayout.jsx';
 import MyAccountPage from './components/mypage/MyAccountPage.jsx';
+import PasswordChangePage from './components/mypage/PasswordChangePage.jsx';
 import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
 import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
 import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
@@ -69,6 +70,7 @@ function App() {
                 <Route path="/order/complete" element={<OrderComplete />} />
                 <Route path="/auth/account" element={<MyPageLayout figmaWidth />}>
                     <Route index element={<MyAccountPage />} />
+                    <Route path="password" element={<PasswordChangePage />} />
                 </Route>
                 <Route path="/my" element={<MyPageLayout />}>
                     <Route path="account" element={<Navigate to="/auth/account" replace />} />
