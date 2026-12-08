@@ -28,7 +28,11 @@ function WithdrawPage() {
     }, [isAuthLoading, isAuthenticated, reloadKey]);
 
     async function withdraw() {
-        if (!agreed || !eligibility?.canWithdraw || busy) return;
+        if (!agreed || !eligibility || busy) return;
+        if (!eligibility.canWithdraw) {
+            setWithdrawError(eligibility.reason);
+            return;
+        }
         setBusy(true); setWithdrawError('');
         try {
             const response = await authFetch('/user/withdraw', { method: 'DELETE' });
@@ -53,7 +57,7 @@ function WithdrawPage() {
                     <p className="text-lg font-semibold leading-7 text-[#1a1a1a]">탈퇴가 완료되었습니다.<br />이용해 주셔서 감사합니다.</p>
                     <button type="button" onClick={() => window.location.assign('/')} className="mt-8 h-12 w-full rounded-lg bg-brand text-sm text-white">메인으로</button>
                 </div>
-            </div> : <div className="w-full max-w-[520px]">
+            </div> : <div className="mx-auto w-full max-w-[520px]">
                 <h1 className="text-[28px] font-bold text-[#1a1a1a]">회원 탈퇴</h1>
                 <div className="mt-6 rounded-xl bg-[#f4f4f4] px-7 py-8 text-sm text-[#1a1a1a]">
                     <h2 className="font-semibold">탈퇴 전에 꼭 확인해 주세요</h2>
@@ -63,24 +67,22 @@ function WithdrawPage() {
                         <li>예약된 오프라인 클래스가 있으면 먼저 취소해야 탈퇴할 수 있습니다.</li>
                         <li>작성한 후기와 문의는 삭제되지 않고 남습니다.</li>
                     </ul>
-                    {eligibility === null && !eligibilityError ? <p className="mt-5 animate-pulse text-[#5c5c5c]">탈퇴 가능 여부를 확인하는 중입니다...</p>
-                        : eligibility && !eligibility.canWithdraw ? <p className="mt-5 font-medium text-red-700" role="alert">{eligibility.reason}</p>
-                            : null}
+                    {eligibility === null && !eligibilityError && !withdrawError && <p className="mt-5 animate-pulse text-[#5c5c5c]">탈퇴 가능 여부를 확인하는 중입니다...</p>}
                     {eligibility?.hasUpcomingOfflineReservations === false && <p className="mt-5 text-[#5c5c5c]">결제하신 모든 온라인 강의들은 환불이 불가능 합니다.</p>}
                 </div>
                 {eligibilityError && <p role="alert" className="mt-4 text-sm text-red-600">{eligibilityError}
                     <button type="button" onClick={() => { setEligibilityError(''); setEligibility(null); setReloadKey((key) => key + 1); }} className="ml-3 underline">다시 시도</button>
                 </p>}
-                {withdrawError && <p role="alert" className="mt-4 text-sm text-red-600">{withdrawError}</p>}
                 <label className="mt-6 flex items-center gap-3 text-sm text-[#1a1a1a]">
                     <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="h-4 w-4 accent-brand" />
                     안내 사항을 모두 확인했으며 탈퇴에 동의합니다.
                 </label>
                 <div className="mt-6 grid grid-cols-2 gap-3">
                     <button type="button" onClick={() => navigate('/auth/account')} className="h-14 rounded-lg border border-[#cfcfcf] text-sm">취소</button>
-                    <button type="button" onClick={withdraw} disabled={!agreed || !eligibility?.canWithdraw || busy}
+                    <button type="button" onClick={withdraw} disabled={!agreed || !eligibility || busy}
                         className="h-14 rounded-lg bg-brand text-sm text-white disabled:cursor-not-allowed disabled:bg-[#e2e2e2] disabled:text-[#999]">{busy ? '처리 중...' : '탈퇴'}</button>
                 </div>
+                {withdrawError && <p role="alert" className="mt-4 text-sm text-red-600">{withdrawError}</p>}
                 {!agreed && <p className="mt-5 text-xs text-[#5c5c5c]">동의에 체크해야 탈퇴 버튼이 활성화됩니다.</p>}
             </div>}
         </main>
