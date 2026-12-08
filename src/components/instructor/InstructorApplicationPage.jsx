@@ -31,7 +31,6 @@ function InstructorApplicationPage() {
     }
     return <section className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold text-[#1a1a1a]">강사 신청 현황</h1>
-        <p className="mt-3 text-sm text-[#5c5c5c]">강사로 가입했지만 아직 승인되지 않은 회원이 강사 페이지를 누르면 보이는 화면입니다.</p>
         {!application && !loaded.error ? <div className="mt-8 animate-pulse space-y-4" aria-label="강사 신청 현황 불러오는 중">
             <div className="h-24 rounded-lg bg-gray-100" /><div className="h-48 rounded-lg bg-gray-100" />
         </div> : loaded.error ? <div className="mt-8 text-sm text-red-600" role="alert">{loaded.error}
