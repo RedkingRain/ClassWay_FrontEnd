@@ -122,6 +122,7 @@ function App() {
                     <Route path="classes/:classId/lectures" element={<ReadyNotice title="온라인 강의실 관리" />} />
                     <Route path="dashboard" element={<ReadyNotice title="운영 현황" />} />
                     <Route path="profile" element={<InstructorProfilePage />} />
+                    <Route path="profile/password" element={<PasswordChangePage />} />
                 </Route>
                 {/* 다른 팀원은 아래에 자기 페이지 한 줄씩 추가 */}
                 {/* 예) <Route path="/auth/login" element={<LoginPage />} /> */}

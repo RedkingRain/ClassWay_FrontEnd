@@ -96,7 +96,7 @@ function InstructorProfilePage() {
             <ProfileRow label="이름"><input value={profile.name} readOnly className="h-11 w-full rounded-lg border border-[#ddd] bg-[#f4f4f4] px-4 text-[#5c5c5c]" /></ProfileRow>
             <ProfileRow label={<label htmlFor="tutor-phone">연락처</label>}><input id="tutor-phone" value={form.phone} onChange={(event) => change('phone', event.target.value)} required pattern="01[0-9]-?[0-9]{3,4}-?[0-9]{4}"
                 className="h-11 w-full rounded-lg border border-[#cfcfcf] px-4" /></ProfileRow>
-            {profile.provider === 'LOCAL' ? <Link to="/login/find_account?tab=pass" className="mt-6 flex max-w-[640px] items-center justify-between rounded-xl border border-[#ddd] px-5 py-5 text-sm text-[#1a1a1a]">비밀번호 변경 <span aria-hidden="true">›</span></Link>
+            {profile.provider === 'LOCAL' ? <Link to="/instructor/profile/password" className="mt-6 flex max-w-[640px] items-center justify-between rounded-xl border border-[#ddd] px-5 py-5 text-sm text-[#1a1a1a]">비밀번호 변경 <span aria-hidden="true">›</span></Link>
                 : <div className="mt-6 max-w-[640px] rounded-xl border border-[#ddd] px-5 py-5 text-sm text-[#5c5c5c]">비밀번호 변경<span className="mt-1 block text-xs">소셜 로그인 계정은 사용할 수 없습니다</span></div>}
             {saveMessage && <p className="mt-5 text-sm text-brand" role="status">{saveMessage}</p>}
             {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
