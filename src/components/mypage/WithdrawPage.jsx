@@ -10,7 +10,8 @@ function WithdrawPage() {
     const [eligibility, setEligibility] = useState(null);
     const [agreed, setAgreed] = useState(false);
     const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
+    const [eligibilityError, setEligibilityError] = useState('');
+    const [withdrawError, setWithdrawError] = useState('');
     const [completed, setCompleted] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
 
@@ -21,21 +22,21 @@ function WithdrawPage() {
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success || typeof result.data?.canWithdraw !== 'boolean') throw new Error(result.message || '탈퇴 가능 여부를 확인하지 못했습니다.');
             return result.data;
-        }).then((value) => { if (!ignore) { setEligibility(value); setError(''); } })
-            .catch((err) => { if (!ignore) { setEligibility(null); setError(err.message); } });
+        }).then((value) => { if (!ignore) { setEligibility(value); setEligibilityError(''); } })
+            .catch((err) => { if (!ignore) { setEligibility(null); setEligibilityError(err.message); } });
         return () => { ignore = true; };
     }, [isAuthLoading, isAuthenticated, reloadKey]);
 
     async function withdraw() {
         if (!agreed || !eligibility?.canWithdraw || busy) return;
-        setBusy(true); setError('');
+        setBusy(true); setWithdrawError('');
         try {
             const response = await authFetch('/user/withdraw', { method: 'DELETE' });
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success) throw new Error(result.message || '탈퇴하지 못했습니다.');
             clearAuth(); setCompleted(true);
         } catch (err) {
-            setError(err.message);
+            setWithdrawError(err.message);
             setEligibility(null);
             setReloadKey((key) => key + 1);
         } finally { setBusy(false); }
@@ -62,14 +63,15 @@ function WithdrawPage() {
                         <li>예약된 오프라인 클래스가 있으면 먼저 취소해야 탈퇴할 수 있습니다.</li>
                         <li>작성한 후기와 문의는 삭제되지 않고 남습니다.</li>
                     </ul>
-                    {eligibility === null && !error ? <p className="mt-5 animate-pulse text-[#5c5c5c]">탈퇴 가능 여부를 확인하는 중입니다...</p>
+                    {eligibility === null && !eligibilityError ? <p className="mt-5 animate-pulse text-[#5c5c5c]">탈퇴 가능 여부를 확인하는 중입니다...</p>
                         : eligibility && !eligibility.canWithdraw ? <p className="mt-5 font-medium text-red-700" role="alert">{eligibility.reason}</p>
                             : null}
                     {eligibility?.hasUpcomingOfflineReservations === false && <p className="mt-5 text-[#5c5c5c]">결제하신 모든 온라인 강의들은 환불이 불가능 합니다.</p>}
                 </div>
-                {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}
-                    <button type="button" onClick={() => { setError(''); setEligibility(null); setReloadKey((key) => key + 1); }} className="ml-3 underline">다시 시도</button>
+                {eligibilityError && <p role="alert" className="mt-4 text-sm text-red-600">{eligibilityError}
+                    <button type="button" onClick={() => { setEligibilityError(''); setEligibility(null); setReloadKey((key) => key + 1); }} className="ml-3 underline">다시 시도</button>
                 </p>}
+                {withdrawError && <p role="alert" className="mt-4 text-sm text-red-600">{withdrawError}</p>}
                 <label className="mt-6 flex items-center gap-3 text-sm text-[#1a1a1a]">
                     <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="h-4 w-4 accent-brand" />
                     안내 사항을 모두 확인했으며 탈퇴에 동의합니다.
