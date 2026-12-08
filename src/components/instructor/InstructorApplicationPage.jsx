@@ -3,12 +3,14 @@ import { Link, Navigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { authFetch } from '../../utils/auth.js';
 import { formatDate } from '../../utils/format.js';
+import InstructorReapplicationForm from './InstructorReapplicationForm.jsx';
 
 function InstructorApplicationPage() {
     const { tutorStatus } = useOutletContext();
     const { refreshUser } = useAuth();
     const [loaded, setLoaded] = useState({ data: null, error: '' });
     const [reloadKey, setReloadKey] = useState(0);
+    const [isEditing, setIsEditing] = useState(false);
 
     useEffect(() => {
         let ignore = false;
@@ -31,7 +33,9 @@ function InstructorApplicationPage() {
     }
     return <section className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold text-[#1a1a1a]">강사 신청 현황</h1>
-        {!application && !loaded.error ? <div className="mt-8 animate-pulse space-y-4" aria-label="강사 신청 현황 불러오는 중">
+        {isEditing ? <InstructorReapplicationForm onCancel={() => setIsEditing(false)}
+            onSuccess={() => { setIsEditing(false); setLoaded({ data: null, error: '' }); setReloadKey((key) => key + 1); }} />
+            : !application && !loaded.error ? <div className="mt-8 animate-pulse space-y-4" aria-label="강사 신청 현황 불러오는 중">
             <div className="h-24 rounded-lg bg-gray-100" /><div className="h-48 rounded-lg bg-gray-100" />
         </div> : loaded.error ? <div className="mt-8 text-sm text-red-600" role="alert">{loaded.error}
             <button type="button" onClick={() => { setLoaded({ data: null, error: '' }); setReloadKey((key) => key + 1); }} className="ml-3 underline">다시 시도</button>
@@ -62,7 +66,7 @@ function InstructorApplicationPage() {
                 </>}
             </dl>
             <div className="mt-6 flex flex-wrap gap-2">
-                {application.status === 'REJECTED' && <button type="button" disabled title="재신청 기능 준비 중" className="rounded-lg bg-brand px-5 py-3 text-sm text-white disabled:opacity-50">내용 수정 후 재신청</button>}
+                {application.status === 'REJECTED' && <button type="button" onClick={() => setIsEditing(true)} className="rounded-lg bg-brand px-5 py-3 text-sm text-white">내용 수정 후 재신청</button>}
                 <Link to="/classes" className="rounded-lg border border-[#cfcfcf] px-5 py-3 text-sm text-[#1a1a1a]">클래스 둘러보기</Link>
             </div>
         </div>}
