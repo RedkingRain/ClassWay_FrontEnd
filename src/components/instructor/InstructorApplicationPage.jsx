@@ -25,6 +25,7 @@ function InstructorApplicationPage() {
     }, [reloadKey, refreshUser, tutorStatus]);
 
     const application = loaded.data;
+    const fileNames = Array.isArray(application?.fileNames) ? application.fileNames : [];
     if (tutorStatus === 'APPROVED' || application?.status === 'APPROVED') {
         return <Navigate to="/instructor/dashboard" replace />;
     }
@@ -58,7 +59,7 @@ function InstructorApplicationPage() {
                 {application.status === 'REJECTED' && <div className="grid grid-cols-[120px_1fr] gap-4 border-b border-[#eee] py-5"><dt className="text-[#5c5c5c]">반려일</dt><dd>{application.processedAt ? formatDate(application.processedAt) : '-'}</dd></div>}
                 {application.status === 'PENDING' && <>
                     <div className="grid grid-cols-[120px_1fr] gap-4 border-b border-[#eee] py-5"><dt className="text-[#5c5c5c]">강사 경력</dt><dd className="whitespace-pre-wrap">{application.career}</dd></div>
-                    <div className="grid grid-cols-[120px_1fr] gap-4 border-b border-[#eee] py-5"><dt className="text-[#5c5c5c]">증빙 자료</dt><dd>{application.fileNames.join(' · ') || '-'}</dd></div>
+                    <div className="grid grid-cols-[120px_1fr] gap-4 border-b border-[#eee] py-5"><dt className="text-[#5c5c5c]">증빙 자료</dt><dd>{fileNames.join(' · ') || '-'}</dd></div>
                 </>}
             </dl>
             <div className="mt-6 flex flex-wrap gap-2">
