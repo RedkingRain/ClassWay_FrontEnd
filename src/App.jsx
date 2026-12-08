@@ -36,6 +36,7 @@ import StudyPostPage from "./components/study/StudyPostPage.jsx";
 import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
+import AdminClassPage from './components/admin/AdminClassPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
 import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
 // 다른 팀원 페이지는 여기에 import 추가
@@ -89,6 +90,7 @@ function App() {
                     <Route path="tutors" element={<AdminTutorApprovalPage />} />
                     <Route path="inquiry" element={<AdminInquiryPage />} />
                     <Route path="member" element={<AdminMemberPage />} />
+                    <Route path="classes" element={<AdminClassPage />} />
                     <Route path="payments" element={<AdminPaymentPage />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>

@@ -5,7 +5,7 @@ import { ChevronRight } from 'lucide-react';
 // 나머지는 아직 화면이 없어서 「준비 중」(클릭 안 됨), 화면이 생기면 path만 추가
 const ADMIN_MENUS = [
     { label: '운영 통계' },
-    { label: '클래스 관리' },
+    { label: '클래스 관리', path: '/admin/classes' },
     { label: '강사 승인', path: '/admin/tutors' },
     { label: '회원 관리', path: '/admin/member' },
     { label: '결제 · 환불', path: '/admin/payments' },
