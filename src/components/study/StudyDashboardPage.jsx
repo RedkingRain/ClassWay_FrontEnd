@@ -124,7 +124,7 @@ function StudyDashboardPage() {
         `${dashboard.tutorNickname} 강사`,
         dashboard.nextScheduleAt &&
         `${formatDateWithDay(toDateKey(dashboard.nextScheduleAt))} ${formatTime(dashboard.nextScheduleAt)}`,
-        dashboard.address,
+        dashboard.address?.replaceAll('|', ' '),
     ]
         .filter(Boolean)
         .join(' | ');
