@@ -7,7 +7,7 @@ const INSTRUCTOR_MENUS = [
     { label: '프로필 · 문의 관리', path: '/instructor/profile' },
 ];
 
-function InstructorSidebar({ instructorName, tutorStatus }) {
+function InstructorSidebar({ instructorName, tutorStatus, wide = false }) {
     const { pathname } = useLocation();
     const isApproved = tutorStatus === 'APPROVED';
 
@@ -19,7 +19,7 @@ function InstructorSidebar({ instructorName, tutorStatus }) {
     const statusInfo = STATUS_MAP[tutorStatus] || { label: '강사', className: 'text-gray-500' };
 
     return (
-        <aside className="hidden w-48 shrink-0 lg:block">
+        <aside className={`hidden shrink-0 lg:block ${wide ? 'w-[220px]' : 'w-48'}`}>
             {/* 프로필 정보 */}
             <div className="flex items-center gap-3 border-b border-gray-200 pb-6">
                 <div className="h-12 w-12 shrink-0 rounded-full bg-gray-200" aria-hidden="true" />

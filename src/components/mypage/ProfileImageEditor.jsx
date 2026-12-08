@@ -3,7 +3,7 @@ import { authFetch } from '../../utils/auth.js';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import profilePlaceholder from '../../assets/profile-placeholder.svg';
 
-function ProfileImageEditor({ hasImage, uploadPath, maxMb, changeLabel, deleteLabel, placeholderIcon = true }) {
+function ProfileImageEditor({ hasImage, uploadPath, maxMb, changeLabel, deleteLabel, placeholderIcon = true, onImageUrlChange }) {
     const fileInput = useRef(null);
     const [url, setUrl] = useState('');
     const [revision, setRevision] = useState(0);
@@ -20,11 +20,13 @@ function ProfileImageEditor({ hasImage, uploadPath, maxMb, changeLabel, deleteLa
             if (!response.ok) throw new Error('프로필 사진을 불러오지 못했습니다.');
             return response.blob();
         }).then((blob) => {
+            if (ignore) return;
             objectUrl = URL.createObjectURL(blob);
-            if (!ignore) setUrl(objectUrl);
-        }).catch((err) => { if (!ignore) setError(err.message); });
+            setUrl(objectUrl);
+            onImageUrlChange?.(objectUrl);
+        }).catch((err) => { if (!ignore) { setError(err.message); onImageUrlChange?.(''); } });
         return () => { ignore = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-    }, [imagePresent, revision]);
+    }, [imagePresent, revision, onImageUrlChange]);
 
     async function upload() {
         if (!pendingFile || busy) return;
@@ -34,7 +36,7 @@ function ProfileImageEditor({ hasImage, uploadPath, maxMb, changeLabel, deleteLa
             const response = await authFetch(uploadPath, { method: 'POST', body });
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success) throw new Error(result.message || '사진을 변경하지 못했습니다.');
-            setImagePresent(true); setRevision((value) => value + 1); setPendingFile(null);
+            setImagePresent(true); setUrl(''); onImageUrlChange?.(''); setRevision((value) => value + 1); setPendingFile(null);
         } catch (err) { setError(err.message); } finally { setBusy(false); }
     }
 
@@ -45,7 +47,7 @@ function ProfileImageEditor({ hasImage, uploadPath, maxMb, changeLabel, deleteLa
             const response = await authFetch(uploadPath, { method: 'DELETE' });
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success) throw new Error(result.message || '사진을 삭제하지 못했습니다.');
-            setImagePresent(false); setUrl('');
+            setImagePresent(false); setUrl(''); onImageUrlChange?.('');
         } catch (err) { setError(err.message); } finally { setBusy(false); }
     }
 
