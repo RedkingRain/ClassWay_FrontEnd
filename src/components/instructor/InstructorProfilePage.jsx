@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authFetch } from '../../utils/auth.js';
 import ProfileImageEditor from '../mypage/ProfileImageEditor.jsx';
+import InstructorProfileTabs from './InstructorProfileTabs.jsx';
 import { formatPhoneNumber } from '../../utils/format.js';
 
 function ProfileRow({ label, children }) {
@@ -64,10 +65,7 @@ function InstructorProfilePage() {
 
     return <section className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold text-[#1a1a1a]">프로필 · 문의 관리</h1>
-        <nav className="mt-8 grid max-w-[640px] grid-cols-2 border-b border-[#ddd] text-center text-sm" aria-label="프로필·문의 종류">
-            <span className="border-b-[3px] border-brand py-4 font-medium text-brand">프로필 관리</span>
-            <span className="py-4 text-[#5c5c5c]" aria-disabled="true">문의 관리</span>
-        </nav>
+        <InstructorProfileTabs />
         {!profile && !error ? <div className="mt-8 animate-pulse space-y-4" aria-label="강사 프로필 불러오는 중">
             {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-14 rounded-lg bg-gray-100" />)}
         </div> : !profile ? <p className="mt-8 text-sm text-red-600" role="alert">{error}

@@ -3,7 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 
 // 공용 드롭다운 (기본 select는 펼친 목록을 꾸밀 수 없어서 직접 그림)
 // options: [{ value, label }], value: 고른 값 (안 골랐으면 ''), onChange(고른 value)
-function Dropdown({ options, value, onChange, placeholder = '선택하세요', id, label, small = false,
+function Dropdown({ options, value, onChange, placeholder = '선택하세요', id, label, prefix, small = false,
                       disabled = false, className = '' }) {
     const [isOpen, setIsOpen] = useState(false);
     const selected = options.find((option) => option.value === value);
@@ -28,7 +28,11 @@ function Dropdown({ options, value, onChange, placeholder = '선택하세요', i
                     selected ? 'text-gray-700' : 'text-gray-400'
                 }`}
             >
-                {selected ? selected.label : placeholder}
+                <span className="flex items-center gap-1 whitespace-nowrap">
+                    {prefix && <span className="mr-1 text-xs text-gray-400">{prefix}</span>}
+                    {selected ? selected.label : placeholder}
+                    {selected?.count > 0 && <span className="font-semibold text-point">{selected.count}</span>}
+                </span>
                 <ChevronDown
                     size={16}
                     aria-hidden="true"
@@ -66,6 +70,7 @@ function Dropdown({ options, value, onChange, placeholder = '선택하세요', i
                                             className={isSelected ? 'text-brand' : 'invisible'}
                                         />
                                         {option.label}
+                                        {option.count > 0 && <span className="font-semibold text-point">{option.count}</span>}
                                     </button>
                                 </li>
                             );
