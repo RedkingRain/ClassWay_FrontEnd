@@ -69,7 +69,7 @@ function BannerSection() {
         return (
             <section aria-label="홍보 배너" className="mx-auto max-w-6xl px-4 pt-6">
                 {state === 'loading' ? (
-                    <div className="aspect-[1120/340] rounded-2xl bg-gray-100" />
+                    <div role="status" aria-label="배너 불러오는 중" className="aspect-[1120/340] animate-pulse rounded-2xl bg-gray-200" />
                 ) : (
                     <DefaultBanner />
                 )}

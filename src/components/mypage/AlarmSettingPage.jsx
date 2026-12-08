@@ -130,7 +130,10 @@ function AlarmSettingPage() {
                             </div>
                             {/* 불러오기 전에 꺼진 스위치를 그리면 값이 올 때 켜지는 움직임이 보여서 자리만 표시 */}
                             {settings === null ? (
-                                <div className="h-7 w-12 shrink-0 rounded-full bg-gray-200" aria-hidden="true" />
+                                <div
+                                    className={`h-7 w-12 shrink-0 rounded-full bg-gray-200 ${loadError ? '' : 'animate-pulse'}`}
+                                    aria-hidden="true"
+                                />
                             ) : (
                                 <button
                                     type="button"
