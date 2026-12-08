@@ -28,11 +28,11 @@ function Dropdown({ options, value, onChange, placeholder = '선택하세요', i
                     selected ? 'text-gray-700' : 'text-gray-400'
                 }`}
             >
-                <span className="flex items-center gap-1 whitespace-nowrap">
-                    {prefix && <span className="mr-1 text-xs text-gray-400">{prefix}</span>}
+                {prefix ? <span className="flex items-center gap-1 whitespace-nowrap">
+                    <span className="mr-1 text-xs text-gray-400">{prefix}</span>
                     {selected ? selected.label : placeholder}
                     {selected?.count > 0 && <span className="font-semibold text-point">{selected.count}</span>}
-                </span>
+                </span> : selected ? selected.label : placeholder}
                 <ChevronDown
                     size={16}
                     aria-hidden="true"
@@ -70,7 +70,7 @@ function Dropdown({ options, value, onChange, placeholder = '선택하세요', i
                                             className={isSelected ? 'text-brand' : 'invisible'}
                                         />
                                         {option.label}
-                                        {option.count > 0 && <span className="font-semibold text-point">{option.count}</span>}
+                                        {prefix && option.count > 0 && <span className="font-semibold text-point">{option.count}</span>}
                                     </button>
                                 </li>
                             );
