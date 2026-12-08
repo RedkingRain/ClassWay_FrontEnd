@@ -19,6 +19,12 @@ function InquiryListSkeleton() {
 }
 
 function MyClassQnaPage() {
+    const { user, isAuthenticated, isLoading } = useAuth();
+    if (!isAuthenticated) return isLoading ? <InquiryListSkeleton /> : null;
+    return <AuthenticatedClassQnaPage key={user.userId} />;
+}
+
+function AuthenticatedClassQnaPage() {
     const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
     const [page, setPage] = useState(1);
     const [reloadKey, setReloadKey] = useState(0);
@@ -99,6 +105,7 @@ function MyClassQnaPage() {
                 </li>)}
             </ul>}
         {!isLoading && !loaded.error && totalPages > 1 && <Pagination page={page} totalPages={totalPages} onChange={(next) => { setSelectedIds([]); setPage(next); }} />}
+        {/*TODO :: ConfirmModal 내 Confirm 버튼 빨갛게 (#D14343)*/}
         {confirmOpen && <ConfirmModal title={`선택한 문의 ${selectedIds.length}개를 삭제하시겠습니까?`} message="삭제한 문의는 되돌릴 수 없습니다."
             cancelLabel="취소" confirmLabel={isDeleting ? '삭제 중...' : '삭제'}
             onCancel={() => { if (!isDeleting) setConfirmOpen(false); }} onConfirm={deleteSelected} />}
