@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import InstructorStudentsPanel from './InstructorStudentsPanel.jsx';
 import ReadyNotice from '../common/ReadyNotice.jsx';
 
 function InstructorOnlineClassPage() {
     const { classId } = useParams();
-    const [tab, setTab] = useState('lectures');
+    const [searchParams] = useSearchParams();
+    const [tab, setTab] = useState(() => searchParams.get('tab') === 'students' ? 'students' : 'lectures');
 
     return (
         <div className="min-w-0 pb-16">

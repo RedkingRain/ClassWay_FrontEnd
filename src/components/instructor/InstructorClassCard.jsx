@@ -5,17 +5,9 @@ function InstructorClassCard({ item, onToggleClick }) {
     const currentMonth = new Date().getMonth() + 1;
 
     function handleCardClick() {
-        // 임시 저장 상태인 경우 바로 작성/수정 페이지로 이동
-        if (item.status === 'DRAFT') {
-            navigate(`/instructor/classes/${item.classId}/edit`, {
-                state: { classTitle: item.title, classType: item.classType }
-            });
-            return;
-        }
-
         const route = item.classType === 'OFFLINE'
             ? `/instructor/classes/${item.classId}/schedules`
-            : `/instructor/classes/${item.classId}/lectures`;
+            : `/study/${item.classId}`;
 
         navigate(route, {
             state: { classTitle: item.title, classType: item.classType }
