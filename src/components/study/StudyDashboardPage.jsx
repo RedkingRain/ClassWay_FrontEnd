@@ -188,14 +188,14 @@ function StudyDashboardPage() {
                     <span className="-mb-px flex h-12 w-[120px] items-center justify-center border-b-[3px] border-brand font-semibold text-gray-900">
                         강의실
                     </span>
-                    {!isOnline && (
-                        <Link
-                            to={`/instructor/classes/${dashboard.classId}/schedules`}
-                            className="text-sm text-gray-600 hover:text-gray-900"
-                        >
-                            회차 · 예약자 관리 ›
-                        </Link>
-                    )}
+                    <Link
+                        to={isOnline
+                            ? `/instructor/classes/${dashboard.classId}/lectures?tab=students`
+                            : `/instructor/classes/${dashboard.classId}/schedules`}
+                        className="text-sm text-gray-600 hover:text-gray-900"
+                    >
+                        {isOnline ? '수강생 관리 ›' : '회차 · 예약자 관리 ›'}
+                    </Link>
                 </div>
             )}
 
