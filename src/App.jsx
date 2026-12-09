@@ -25,6 +25,7 @@ import InstructorLayout from './components/instructor/InstructorLayout.jsx';
 import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
 import InstructorProfilePage from './components/instructor/InstructorProfilePage.jsx';
+import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
 import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
@@ -123,6 +124,7 @@ function App() {
                     <Route path="dashboard" element={<ReadyNotice title="운영 현황" />} />
                     <Route path="profile" element={<InstructorProfilePage />} />
                     <Route path="profile/password" element={<PasswordChangePage />} />
+                    <Route path="profile/inquiries" element={<InstructorInquiryPage />} />
                 </Route>
                 {/* 다른 팀원은 아래에 자기 페이지 한 줄씩 추가 */}
                 {/* 예) <Route path="/auth/login" element={<LoginPage />} /> */}
