@@ -25,11 +25,16 @@ import InstructorLayout from './components/instructor/InstructorLayout.jsx';
 import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
 import InstructorIndex from './components/instructor/InstructorIndex.jsx';
+import InstructorProfilePage from './components/instructor/InstructorProfilePage.jsx';
+import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
 import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
 import MyPageLayout from './components/mypage/MyPageLayout.jsx';
+import MyAccountPage from './components/mypage/MyAccountPage.jsx';
+import PasswordChangePage from './components/mypage/PasswordChangePage.jsx';
+import WithdrawPage from './components/mypage/WithdrawPage.jsx';
 import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
 import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
 import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
@@ -39,6 +44,11 @@ import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
 import AdminClassPage from './components/admin/AdminClassPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
+import MyReviewPage from './components/mypage/MyReviewPage.jsx';
+import MyWishPage from './components/mypage/MyWishPage.jsx';
+import MyClassQnaPage from './components/mypage/MyClassQnaPage.jsx';
+import MyPostsLayout from './components/mypage/MyPostsLayout.jsx';
+import ReviewWritePage from './components/mypage/ReviewWritePage.jsx';
 import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
@@ -67,15 +77,26 @@ function App() {
                 <Route path="/payment/success" element={<PaymentSuccess />} />
                 <Route path="/payment/fail" element={<PaymentFail />} />
                 <Route path="/order/complete" element={<OrderComplete />} />
+                <Route path="/auth/account" element={<MyPageLayout figmaWidth />}>
+                    <Route index element={<MyAccountPage />} />
+                    <Route path="password" element={<PasswordChangePage />} />
+                </Route>
                 <Route path="/my" element={<MyPageLayout />}>
+                    <Route path="account" element={<Navigate to="/auth/account" replace />} />
                     <Route
                         path="classes"
                         element={<ReservationHistoryPage />}
                     />
                     <Route
                         path="classes/:reservationId/review"
-                        element={<ReadyNotice title="수강 후기 작성" />}
+                        element={<ReviewWritePage />}
                     />
+                    <Route path="posts" element={<MyPostsLayout />}>
+                        <Route index element={<Navigate to="likes" replace />} />
+                        <Route path="likes" element={<MyWishPage />} />
+                        <Route path="reviews" element={<MyReviewPage />} />
+                        <Route path="questions" element={<MyClassQnaPage />} />
+                    </Route>
                     <Route path="orders" element={<PaymentHistoryPage />} />
                     <Route path="orders/:orderNo" element={<OrderDetailPage />} />
                     <Route path="orders/:orderNo/refund" element={<OrderRefundPage />} />
@@ -103,13 +124,16 @@ function App() {
                     <Route path="classes/:classId/schedules" element={<ReadyNotice title="회차 · 예약자 관리" />} />
                     <Route path="classes/:classId/lectures" element={<ReadyNotice title="온라인 강의실 관리" />} />
                     <Route path="dashboard" element={<ReadyNotice title="운영 현황" />} />
-                    <Route path="profile" element={<ReadyNotice title="프로필 · 문의 관리" />} />
+                    <Route path="profile" element={<InstructorProfilePage />} />
+                    <Route path="profile/password" element={<PasswordChangePage />} />
+                    <Route path="profile/inquiries" element={<InstructorInquiryPage />} />
                 </Route>
                 {/* 다른 팀원은 아래에 자기 페이지 한 줄씩 추가 */}
                 {/* 예) <Route path="/auth/login" element={<LoginPage />} /> */}
             </Route>
 
-            {/* 헤더·푸터가 없어야 하는 페이지는 Layout 바깥(여기)에 추가 */}
+            {/* 탈퇴 화면은 피그마의 간단한 헤더를 사용 */}
+            <Route path="/auth/withdraw" element={<WithdrawPage />} />
         </Routes>
     );
 }

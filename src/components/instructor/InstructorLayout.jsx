@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import InstructorSidebar from './InstructorSidebar.jsx';
 
 function InstructorLayout() {
     const { user, isLoading } = useAuth();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const figmaWidth = pathname === '/instructor' || pathname.startsWith('/instructor/profile');
     const hasWarnedRef = useRef(false);
 
     // Spring Security 'ROLE_TUTOR' 및 일반 'TUTOR' 모두 호환
@@ -51,10 +53,11 @@ function InstructorLayout() {
 
     // 정상 강사 승인 시 레이아웃 렌더링
     return (
-        <div className="mx-auto flex max-w-6xl gap-10 px-4 py-8">
+        <div className={`mx-auto flex gap-10 ${figmaWidth ? 'max-w-[1200px] px-6 py-10' : 'max-w-6xl px-4 py-8'}`}>
             <InstructorSidebar
                 instructorName={user.name}
                 tutorStatus={user.tutorStatus}
+                wide={figmaWidth}
             />
             <main className="min-w-0 flex-1">
                 <Outlet context={{ tutorStatus: user.tutorStatus }} />
