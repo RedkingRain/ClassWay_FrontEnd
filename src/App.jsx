@@ -29,6 +29,8 @@ import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
 import MyPageLayout from './components/mypage/MyPageLayout.jsx';
+import MyAccountPage from './components/mypage/MyAccountPage.jsx';
+import PasswordChangePage from './components/mypage/PasswordChangePage.jsx';
 import WithdrawPage from './components/mypage/WithdrawPage.jsx';
 import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
 import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
@@ -72,7 +74,12 @@ function App() {
                 <Route path="/payment/success" element={<PaymentSuccess />} />
                 <Route path="/payment/fail" element={<PaymentFail />} />
                 <Route path="/order/complete" element={<OrderComplete />} />
+                <Route path="/auth/account" element={<MyPageLayout figmaWidth />}>
+                    <Route index element={<MyAccountPage />} />
+                    <Route path="password" element={<PasswordChangePage />} />
+                </Route>
                 <Route path="/my" element={<MyPageLayout />}>
+                    <Route path="account" element={<Navigate to="/auth/account" replace />} />
                     <Route
                         path="classes"
                         element={<ReservationHistoryPage />}

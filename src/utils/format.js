@@ -14,6 +14,13 @@ export function formatDate(dateText) {
     return `${date.getFullYear()}.${month}.${day}`;
 }
 
+export function formatPhoneNumber(value) {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    if (digits.length === 11) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+    if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    return value ?? '';
+}
+
 // Date 또는 날짜 글자 → "2026-11-14" (날짜 비교용 열쇠)
 export function toDateKey(value) {
     const date = new Date(value);
