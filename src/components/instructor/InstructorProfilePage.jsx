@@ -102,8 +102,7 @@ function InstructorProfilePage() {
                 {preview ? '미리보기 닫기' : '미리보기'}</button>
                 <button type="submit" disabled={saving} className="rounded-lg bg-brand px-8 py-3 text-sm text-white disabled:opacity-60">{saving ? '저장 중...' : '저장'}</button></div>
             {preview && <div className="mt-8 rounded-xl bg-[#f4f4f4] p-6">
-                <p className="text-xs text-[#5c5c5c]">미리보기 · 클래스 상세 강사 소개 영역</p>
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-[#ddd] bg-white p-5">
+                <div className="flex items-center gap-3 rounded-xl border border-[#ddd] bg-white p-5">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#e6e6e6]">
                         {previewImageUrl && <img src={previewImageUrl} alt="" className="h-full w-full object-cover" />}
                     </div>
