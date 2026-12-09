@@ -38,6 +38,9 @@ import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
 import AdminClassPage from './components/admin/AdminClassPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
+import MyReviewPage from './components/mypage/MyReviewPage.jsx';
+import MyPostsLayout from './components/mypage/MyPostsLayout.jsx';
+import ReviewWritePage from './components/mypage/ReviewWritePage.jsx';
 import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
 // 다른 팀원 페이지는 여기에 import 추가
 // 예) import LoginPage from './components/login/LoginPage.jsx';
@@ -73,8 +76,12 @@ function App() {
                     />
                     <Route
                         path="classes/:reservationId/review"
-                        element={<ReadyNotice title="수강 후기 작성" />}
+                        element={<ReviewWritePage />}
                     />
+                    <Route path="posts" element={<MyPostsLayout />}>
+                        <Route index element={<Navigate to="reviews" replace />} />
+                        <Route path="reviews" element={<MyReviewPage />} />
+                    </Route>
                     <Route path="orders" element={<PaymentHistoryPage />} />
                     <Route path="orders/:orderNo" element={<OrderDetailPage />} />
                     <Route path="orders/:orderNo/refund" element={<OrderRefundPage />} />
