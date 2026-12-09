@@ -389,7 +389,6 @@ function Signup() {
         formData.append('name', name.trim());
         formData.append('phone', phone.trim());
         formData.append('nickname', nickname.trim());
-        formData.append('role', isTutor ? 'TUTOR' : 'STUDENT');
         formData.append('class_content_alarm', String(true));
         formData.append('qna_alarm', String(true));
         formData.append('offline_class_alarm', String(true));
