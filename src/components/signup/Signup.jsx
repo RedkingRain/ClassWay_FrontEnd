@@ -379,12 +379,18 @@ function Signup() {
             return;
         }
 
+        if (!isEmailVerified) {
+            setSubmitError('이메일 인증을 완료해 주세요.');
+            return;
+        }
+
         const isTutor = activeTab === 'TUTOR';
         const endpoint = isTutor ? '/auth/signup/tutor' : '/auth/signup/student';
 
         // 백엔드 @ModelAttribute 바인딩을 위해 수강생/강사 모두 FormData로 전송
         const formData = new FormData();
         formData.append('email', email.trim());
+        formData.append('email_code', verificationCode.trim());
         formData.append('password', password);
         formData.append('name', name.trim());
         formData.append('phone', phone.trim());
