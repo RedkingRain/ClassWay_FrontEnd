@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authFetch } from '../../utils/auth.js';
+import { Search } from 'lucide-react';
 import Dropdown from '../common/Dropdown.jsx';
 
 const STATUS_OPTIONS = [
@@ -50,33 +51,35 @@ function InstructorStudentsPanel({ classId, scheduleId, offline = false }) {
     }
 
     return (
-        <section className="mt-8">
-            <div className="flex flex-wrap items-center gap-3">
-                <form onSubmit={(event) => { event.preventDefault(); setState({ loading: true, students: [], error: '' }); setSearchName(name.trim()); setReloadKey((key) => key + 1); }} className="flex min-w-56 flex-1 gap-2">
-                    <input value={name} onChange={(event) => setName(event.target.value)} placeholder="이름으로 검색" aria-label="이름으로 검색"
-                        className="h-11 min-w-0 flex-1 rounded-lg border border-gray-300 px-4 text-sm" />
-                    <button type="submit" className="rounded-lg border border-gray-300 px-5 text-sm hover:bg-gray-50">검색</button>
+        <section className={offline ? 'mt-12' : 'mt-8'}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1a1a1a] pb-4">
+                <h2 className="text-lg font-semibold">{offline ? '예약자 목록' : '수강생 목록'} <span className="text-sm font-normal text-gray-500">{state.loading ? '' : `${state.students.length}명`}</span></h2>
+                <div className="flex flex-wrap items-center gap-2">
+                <form onSubmit={(event) => { event.preventDefault(); setState({ loading: true, students: [], error: '' }); setSearchName(name.trim()); setReloadKey((key) => key + 1); }} className="flex h-10 w-[168px] items-center gap-1 rounded-lg border border-[#cfcfcf] px-3">
+                    <button type="submit" aria-label="이름 검색" className="shrink-0 text-gray-500 hover:text-brand"><Search size={16} aria-hidden="true" /></button>
+                    <input value={name} onChange={(event) => setName(event.target.value)} placeholder="이름 검색" aria-label="이름 검색"
+                        className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
                 </form>
-                <Dropdown options={STATUS_OPTIONS} value={status} onChange={(value) => { setState({ loading: true, students: [], error: '' }); setStatus(value); setReloadKey((key) => key + 1); }} className="w-40" label="예약 상태" />
+                <Dropdown options={STATUS_OPTIONS} value={status} onChange={(value) => { setState({ loading: true, students: [], error: '' }); setSearchName(name.trim()); setStatus(value); setReloadKey((key) => key + 1); }} className="w-[130px]" label="예약 상태" />
+                </div>
             </div>
-            <p className="mt-5 text-sm font-medium text-gray-800">{state.loading ? '조회 중' : `총 ${state.students.length}명`}</p>
             {state.error && <p role="alert" className="mt-4 text-sm text-red-600">{state.error}</p>}
-            <div className="mt-4 overflow-x-auto border-t border-gray-300">
+            <div className="overflow-x-auto">
                 <table className="w-full min-w-[580px] text-left text-sm">
                     <thead className="border-b border-gray-200 text-gray-500">
-                        <tr><th className="px-4 py-4 font-normal">이름</th><th className="px-4 py-4 font-normal">인원</th><th className="px-4 py-4 font-normal">연락처</th><th className="px-4 py-4 font-normal">상태</th></tr>
+                        <tr><th className="px-4 py-4 font-normal">{offline ? '예약자' : '수강생'}</th><th className="px-4 py-4 font-normal">인원</th><th className="px-4 py-4 font-normal">연락처</th><th className="px-4 py-4 font-normal">상태</th></tr>
                     </thead>
                     <tbody>
                         {state.loading ? Array.from({ length: 3 }, (_, index) => (
                             <tr key={index} className="border-b border-gray-100"><td colSpan={4} className="px-4 py-4"><div className="h-5 animate-pulse rounded bg-gray-100" /></td></tr>
                         )) : state.students.map((student) => (
-                            <tr key={student.reservationId} className="border-b border-gray-100">
-                                <td className="px-4 py-4 font-medium text-gray-900">{student.name}
-                                    {student.reservedAt && <p className="mt-1 text-xs font-normal text-gray-500">{student.reservedAt.slice(5, 7)}.{student.reservedAt.slice(8, 10)} 예약</p>}
+                            <tr key={student.reservationId} className={`border-b border-gray-100 ${student.reservationStatus === 'CANCELED' ? 'text-gray-400' : ''}`}>
+                                <td className={`px-4 py-6 font-medium ${student.reservationStatus === 'CANCELED' ? 'text-gray-400' : 'text-gray-900'}`}>{student.name}
+                                    {student.reservedAt && <p className={`mt-1 text-xs font-normal ${student.reservationStatus === 'CANCELED' ? 'text-gray-300' : 'text-gray-500'}`}>{student.reservedAt.slice(5, 7)}.{student.reservedAt.slice(8, 10)} 예약</p>}
                                 </td>
-                                <td className="px-4 py-4">{student.quantity}명</td>
-                                <td className="px-4 py-4">{student.phone || '-'}</td>
-                                <td className="px-4 py-4">{studentStatus(student)}</td>
+                                <td className="px-4 py-6">{student.quantity}명</td>
+                                <td className="px-4 py-6">{student.phone || '-'}</td>
+                                <td className="px-4 py-6">{studentStatus(student)}</td>
                             </tr>
                         ))}
                     </tbody>

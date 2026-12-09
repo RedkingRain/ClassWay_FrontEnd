@@ -17,7 +17,7 @@ import {useEffect} from "react";
  *  )}
  */
 
-function ConfirmModal({title, message, cancelLabel= '닫기', confirmLabel,
+function ConfirmModal({title, message, cancelLabel= '닫기', confirmLabel, destructive = false,
                       onCancel, onConfirm}) {
     // ESC 키로 닫기 (팝업이 떠 있는 동안 감시)
     useEffect(() => {
@@ -80,7 +80,7 @@ function ConfirmModal({title, message, cancelLabel= '닫기', confirmLabel,
                     type="button"
                     onClick={onConfirm}
                     autoFocus
-                    className="h-12 rounded-lg bg-brand text-sm font-medium text-white transition hover:bg-brand/90"
+                    className={`h-12 rounded-lg text-sm font-medium text-white transition ${destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-brand hover:bg-brand/90'}`}
                 >
                     {confirmLabel}
                 </button>
