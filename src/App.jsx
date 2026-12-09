@@ -24,6 +24,7 @@ import AdminPaymentPage from './components/admin/AdminPaymentPage.jsx';
 import InstructorLayout from './components/instructor/InstructorLayout.jsx';
 import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
+import InstructorIndex from './components/instructor/InstructorIndex.jsx';
 import InstructorProfilePage from './components/instructor/InstructorProfilePage.jsx';
 import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
 import ReadyNotice from './components/common/ReadyNotice.jsx';
@@ -115,7 +116,8 @@ function App() {
                     <Route path="payments" element={<AdminPaymentPage />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
-                    <Route index element={<Navigate to="classes" replace />} />
+                    <Route index element={<InstructorIndex />} />
+                    <Route path="application" element={<Navigate to="/instructor" replace />} />
                     <Route path="classes" element={<InstructorClassListPage />} />
                     <Route path="classes/new" element={<InstructorClassFormPage />} />
                     <Route path="classes/:classId/edit" element={<InstructorClassFormPage />} />

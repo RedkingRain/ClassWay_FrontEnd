@@ -32,6 +32,12 @@ function InstructorSidebar({ instructorName, tutorStatus, wide = false }) {
             {/* 메뉴 네비게이션 */}
             <nav aria-label="강사 메뉴" className="mt-4">
                 <ul className="space-y-1">
+                    {!isApproved && <li>
+                        <Link to="/instructor" aria-current={pathname === '/instructor' ? 'page' : undefined}
+                            className="block rounded-lg px-3 py-2.5 text-sm font-bold text-brand">
+                            강사 신청 현황
+                        </Link>
+                    </li>}
                     {INSTRUCTOR_MENUS.map((menu) => {
                         const isActive = pathname.startsWith(menu.path);
 
