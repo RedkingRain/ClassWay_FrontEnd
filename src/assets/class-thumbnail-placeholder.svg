@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96.6" height="72.8" viewBox="0 0 96.6 72.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Container">
+<path d="M0.3 8.4C0.3 3.98172 3.88172 0.4 8.3 0.4H88.3C92.7183 0.4 96.3 3.98172 96.3 8.4V64.4C96.3 68.8183 92.7183 72.4 88.3 72.4H8.3C3.88172 72.4 0.3 68.8183 0.3 64.4V8.4Z" fill="#EFEFEF"/>
+<path id="Placeholder X" d="M0.3 0.4L96.3 72.4M96.3 0.4L0.3 72.4" stroke="#CACACA"/>
+</g>
+</svg>

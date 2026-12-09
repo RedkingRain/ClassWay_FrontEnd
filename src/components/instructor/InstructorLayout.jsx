@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import InstructorSidebar from './InstructorSidebar.jsx';
 
@@ -7,7 +7,9 @@ function InstructorLayout() {
     const { user, isLoading } = useAuth();
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const figmaWidth = pathname === '/instructor' || pathname.startsWith('/instructor/profile');
+    const classOperation = matchPath('/instructor/classes/:classId/:tab', pathname);
+    const figmaWidth = pathname === '/instructor' || pathname.startsWith('/instructor/profile')
+        || ['schedules', 'students'].includes(classOperation?.params.tab);
     const hasWarnedRef = useRef(false);
 
     // Spring Security 'ROLE_TUTOR' 및 일반 'TUTOR' 모두 호환

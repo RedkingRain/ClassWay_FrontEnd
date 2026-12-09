@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toDateKey, formatDateWithDay } from '../../utils/format.js';
 
@@ -13,6 +13,7 @@ const WEEK_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
  * placeholder      아직 안 골랐을 때 글자
  * emphasizeEnabled 선택 가능한 날을 굵은 초록으로 강조 (예약 화면용)
  * showLegend       아래에 "예약 가능 / 선택 / 예약 불가" 안내 (예약 화면용)
+ * inline           달력을 항상 본문에 표시 (강사 예약자 화면용)
  *
  * 사용 예)
  *  예약:   <DatePicker value={date} onChange={setDate} isDateDisabled={(d) => !가능날짜.includes(d)} emphasizeEnabled showLegend />
@@ -25,9 +26,31 @@ function DatePicker({
                         placeholder = '날짜 선택하기',
                         emphasizeEnabled = false,
                         showLegend = false,
+                        inline = false,
+                        showWeekday = true,
+                        iconPosition = 'left',
+                        markedDates = [],
+                        showScheduleLegend = false,
                     }) {
     // 달력이 펼쳐졌는지
     const [isOpen, setIsOpen] = useState(false);
+    const rootRef = useRef(null);
+
+    useEffect(() => {
+        if (inline || !isOpen) return;
+        function handleOutsideClick(event) {
+            if (!rootRef.current?.contains(event.target)) setIsOpen(false);
+        }
+        function handleEscape(event) {
+            if (event.key === 'Escape') setIsOpen(false);
+        }
+        document.addEventListener('pointerdown', handleOutsideClick);
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+            document.removeEventListener('pointerdown', handleOutsideClick);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [inline, isOpen]);
 
     // 보고 있는 년·월 (고른 날짜가 있으면 그 달, 없으면 이번 달)
     const startKey = value ?? toDateKey(new Date());
@@ -51,13 +74,13 @@ function DatePicker({
 
     function handleSelect(dateKey) {
         onChange(dateKey); // 쓰는 쪽(부모)에 알려줌
-        setIsOpen(false); // 고르면 닫기
+        if (!inline) setIsOpen(false); // 팝업 모드에서만 고르면 닫기
     }
 
     return (
-        <div>
+        <div ref={rootRef} className={inline ? '' : 'relative'}>
             {/* 날짜 선택 버튼 */}
-            <button
+            {!inline && <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-expanded={isOpen}
@@ -65,16 +88,17 @@ function DatePicker({
                     isOpen ? 'border-brand' : 'border-gray-300'
                 }`}
             >
-        <span className={`flex items-center gap-2 ${value ? 'text-gray-900' : 'text-gray-400'}`}>
-          <CalendarDays size={16} className="text-gray-500" />
-            {value ? formatDateWithDay(value) : placeholder}
-        </span>
-                <ChevronDown size={16} className={`text-gray-500 transition ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
+                <span className={`flex items-center gap-2 ${value ? 'text-gray-900' : 'text-gray-400'}`}>
+                    {iconPosition === 'left' && <CalendarDays size={16} className="text-gray-500" />}
+                    {value ? (showWeekday ? formatDateWithDay(value) : value.replaceAll('-', '.')) : placeholder}
+                </span>
+                {iconPosition === 'right' ? <CalendarDays size={16} className="text-gray-500" />
+                    : <ChevronDown size={16} className={`text-gray-500 transition ${isOpen ? 'rotate-180' : ''}`} />}
+            </button>}
 
             {/* 펼쳐진 달력 */}
-            {isOpen && (
-                <div className="mt-2 rounded-lg border border-gray-200 bg-white p-4">
+            {(inline || isOpen) && (
+                <div className={`${inline ? 'flex min-h-[375px] flex-col rounded-xl p-5' : 'absolute left-0 top-full z-30 mt-2 w-[280px] max-w-[calc(100vw-2rem)] rounded-lg p-4 shadow-lg'} border border-gray-200 bg-white`}>
                     {/* 년·월 + 이전/다음 */}
                     <div className="flex items-center justify-between">
                         <button type="button" onClick={() => moveMonth(-1)} aria-label="이전 달" className="rounded p-1 hover:bg-gray-100">
@@ -99,6 +123,7 @@ function DatePicker({
                             const dateKey = toDateKey(new Date(viewYear, viewMonth, day));
                             const isDisabled = isDateDisabled(dateKey);
                             const isSelected = dateKey === value;
+                            const isMarked = markedDates.includes(dateKey);
 
                             let dayClass = 'text-gray-800 hover:bg-gray-100'; // 기본 (선택 가능)
                             if (isSelected) dayClass = 'bg-brand font-semibold text-white';
@@ -111,9 +136,10 @@ function DatePicker({
                                     type="button"
                                     disabled={isDisabled}
                                     onClick={() => handleSelect(dateKey)}
-                                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full ${dayClass}`}
+                                    className={`mx-auto flex flex-col items-center justify-center ${inline ? 'h-11 w-[42px] rounded-lg' : 'h-9 w-9 rounded-full'} ${dayClass}`}
                                 >
                                     {day}
+                                    {inline && isMarked && <span aria-hidden="true" className={`mt-0.5 h-1 w-1 rounded-full ${isSelected ? 'bg-white' : 'bg-green-500'}`} />}
                                 </button>
                             );
                         })}
@@ -127,6 +153,10 @@ function DatePicker({
                             <span><span className="text-gray-300">9</span> 예약 불가</span>
                         </p>
                     )}
+                    {showScheduleLegend && <div className="mt-auto flex items-center gap-4 border-t border-gray-200 pt-3 text-xs text-gray-500">
+                        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-green-500" />수업 있음</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-brand" />선택</span>
+                    </div>}
                 </div>
             )}
         </div>
