@@ -29,6 +29,7 @@ import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
 import MyPageLayout from './components/mypage/MyPageLayout.jsx';
+import WithdrawPage from './components/mypage/WithdrawPage.jsx';
 import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
 import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
 import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
@@ -118,7 +119,8 @@ function App() {
                 {/* 예) <Route path="/auth/login" element={<LoginPage />} /> */}
             </Route>
 
-            {/* 헤더·푸터가 없어야 하는 페이지는 Layout 바깥(여기)에 추가 */}
+            {/* 탈퇴 화면은 피그마의 간단한 헤더를 사용 */}
+            <Route path="/auth/withdraw" element={<WithdrawPage />} />
         </Routes>
     );
 }
