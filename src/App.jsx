@@ -27,6 +27,7 @@ import InstructorClassFormPage from './components/instructor/InstructorClassForm
 import InstructorIndex from './components/instructor/InstructorIndex.jsx';
 import InstructorProfilePage from './components/instructor/InstructorProfilePage.jsx';
 import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
+import InstructorSchedulePage from './components/instructor/InstructorSchedulePage.jsx';
 import InstructorOnlineClassPage from './components/instructor/InstructorOnlineClassPage.jsx';
 import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
@@ -122,7 +123,8 @@ function App() {
                     <Route path="classes" element={<InstructorClassListPage />} />
                     <Route path="classes/new" element={<InstructorClassFormPage />} />
                     <Route path="classes/:classId/edit" element={<InstructorClassFormPage />} />
-                    <Route path="classes/:classId/schedules" element={<ReadyNotice title="회차 · 예약자 관리" />} />
+                    <Route path="classes/:classId/schedules" element={<InstructorSchedulePage />} />
+                    <Route path="classes/:classId/students" element={<InstructorSchedulePage />} />
                     <Route path="classes/:classId/lectures" element={<InstructorOnlineClassPage />} />
                     <Route path="dashboard" element={<ReadyNotice title="운영 현황" />} />
                     <Route path="profile" element={<InstructorProfilePage />} />
