@@ -13,7 +13,8 @@ export default function ClassLocationMap({ address }) {
     // 카카오 지도는 React 태그가 아니라 div 안에 직접 그려 넣는 방식이라 화면이 그려진 뒤 실행
     useEffect(() => {
         const kakao = window.kakao;
-        if (!kakao || !mainAddress) {
+        // SDK가 도메인 거절 등으로 덜 불러와지면 maps가 없어서 지도만 건너뜀
+        if (!kakao?.maps || !mainAddress) {
             return;
         }
 
