@@ -58,10 +58,11 @@ export function invalidateCategories() {
 
 function fetchCategories() {
     if (!categoriesPromise) {
-        categoriesPromise = fetchApiData('/categories').catch((error) => {
-            categoriesPromise = null; // 실패는 기억하지 않아야 다음에 다시 요청함
+        const request = fetchApiData('/categories').catch((error) => {
+            if (categoriesPromise === request) categoriesPromise = null; // 현재 요청의 실패만 캐시 해제
             throw error;
         });
+        categoriesPromise = request;
     }
     return categoriesPromise;
 }
@@ -72,14 +73,16 @@ export function useCategories() {
 
     useEffect(() => {
         let ignore = false; // 화면이 사라진 뒤 온 응답 무시
+        let requestId = 0;
 
         function reload() {
+            const currentRequestId = ++requestId;
             fetchCategories()
             .then((data) => {
-                if (!ignore) setLoaded({ state: 'done', data });
+                if (!ignore && currentRequestId === requestId) setLoaded({ state: 'done', data });
             })
             .catch(() => {
-                if (!ignore) setLoaded({ state: 'error', data: [] });
+                if (!ignore && currentRequestId === requestId) setLoaded({ state: 'error', data: [] });
             });
         }
         reload();
