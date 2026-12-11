@@ -51,6 +51,11 @@ export function useApiData(path) {
 // 헤더 메뉴, 메인, 클래스 목록이 한 화면에서 같이 불러서 첫 요청을 기억해 두고 나눠 씀 (새로고침 전까지 다시 받지 않음)
 let categoriesPromise = null;
 
+export function invalidateCategories() {
+    categoriesPromise = null;
+    window.dispatchEvent(new Event('categories-changed'));
+}
+
 function fetchCategories() {
     if (!categoriesPromise) {
         categoriesPromise = fetchApiData('/categories').catch((error) => {
@@ -68,16 +73,21 @@ export function useCategories() {
     useEffect(() => {
         let ignore = false; // 화면이 사라진 뒤 온 응답 무시
 
-        fetchCategories()
+        function reload() {
+            fetchCategories()
             .then((data) => {
                 if (!ignore) setLoaded({ state: 'done', data });
             })
             .catch(() => {
                 if (!ignore) setLoaded({ state: 'error', data: [] });
             });
+        }
+        reload();
+        window.addEventListener('categories-changed', reload);
 
         return () => {
             ignore = true;
+            window.removeEventListener('categories-changed', reload);
         };
     }, []);
 
