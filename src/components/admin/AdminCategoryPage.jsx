@@ -19,6 +19,7 @@ function AdminCategoryPage() {
     const [name, setName] = useState('');
     const [editingId, setEditingId] = useState(null);
     const [editingName, setEditingName] = useState('');
+    const [editingError, setEditingError] = useState('');
     const [busy, setBusy] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [notice, setNotice] = useState('');
@@ -34,7 +35,7 @@ function AdminCategoryPage() {
         return () => { ignore = true; };
     }, [reloadKey]);
 
-    async function change(path, options, after) {
+    async function change(path, options, after, onError) {
         if (busy) return;
         setBusy(true);
         setError('');
@@ -45,7 +46,8 @@ function AdminCategoryPage() {
             setLoading(true);
             setReloadKey((key) => key + 1);
         } catch (failure) {
-            setError(failure.message);
+            if (onError) onError(failure.message);
+            else setError(failure.message);
         } finally {
             setBusy(false);
         }
@@ -60,9 +62,13 @@ function AdminCategoryPage() {
 
     function rename(event, categoryId) {
         event.preventDefault();
-        if (!editingName.trim()) { setError('카테고리명을 입력해 주세요.'); return; }
+        if (!editingName.trim()) { setEditingError('카테고리명을 입력해 주세요.'); return; }
+        setEditingError('');
         change(`/admin/categories/${categoryId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: editingName.trim() }) }, () => setEditingId(null));
+            body: JSON.stringify({ name: editingName.trim() }) }, () => {
+            setEditingId(null);
+            setEditingError('');
+        }, setEditingError);
     }
 
     function toggle(category) {
@@ -106,11 +112,19 @@ function AdminCategoryPage() {
                 : categories.map((category, index) => <div key={category.categoryId}
                     className="grid min-w-[600px] grid-cols-[40px_minmax(180px,1fr)_80px_70px_130px] items-center gap-3 border-b border-gray-100 py-4 text-sm">
                     <span className="text-gray-500">{index + 1}</span>
-                    {editingId === category.categoryId ? <form onSubmit={(event) => rename(event, category.categoryId)} className="flex min-w-0 gap-2">
-                        <input autoFocus value={editingName} onChange={(event) => setEditingName(event.target.value)} maxLength={50}
-                            aria-label="카테고리명 수정" className="h-9 min-w-0 flex-1 rounded-lg border border-gray-300 px-2" />
-                        <button type="submit" disabled={busy} className="text-brand disabled:opacity-50">저장</button>
-                        <button type="button" onClick={() => setEditingId(null)} className="text-gray-500">취소</button>
+                    {editingId === category.categoryId ? <form onSubmit={(event) => rename(event, category.categoryId)} className="min-w-0">
+                        <div className="flex min-w-0 gap-2">
+                            <input autoFocus value={editingName} disabled={busy}
+                                onChange={(event) => { setEditingName(event.target.value); setEditingError(''); }} maxLength={50}
+                                aria-label="카테고리명 수정" className="h-9 min-w-0 flex-1 rounded-lg border border-gray-300 px-2" />
+                            <button type="submit" disabled={busy}
+                                className="h-9 shrink-0 rounded-lg bg-brand px-3 text-xs font-medium text-white disabled:opacity-50">
+                                {busy ? '저장 중...' : '저장'}
+                            </button>
+                            <button type="button" disabled={busy} onClick={() => { setEditingId(null); setEditingError(''); }}
+                                className="h-9 shrink-0 rounded-lg border border-gray-300 px-3 text-xs text-gray-700 disabled:opacity-50">취소</button>
+                        </div>
+                        {editingError && <p role="alert" className="mt-1 text-xs text-red-600">{editingError}</p>}
                     </form> : <span className="truncate font-medium" title={category.name}>{category.name}</span>}
                     <span className="text-gray-500">{category.classCount}개</span>
                     <button type="button" role="switch" aria-checked={category.active} aria-label={`${category.name} 노출`}
@@ -119,7 +133,7 @@ function AdminCategoryPage() {
                         <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${category.active ? 'left-6' : 'left-1'}`} />
                     </button>
                     <div className="flex justify-end gap-2">
-                        <button type="button" disabled={busy} onClick={() => { setEditingId(category.categoryId); setEditingName(category.name); }}
+                        <button type="button" disabled={busy} onClick={() => { setEditingId(category.categoryId); setEditingName(category.name); setEditingError(''); }}
                             className="rounded-lg border border-gray-300 px-3 py-2 text-xs disabled:opacity-50">수정</button>
                         <button type="button" disabled={busy} onClick={() => askDelete(category)}
                             className="rounded-lg border border-gray-300 px-3 py-2 text-xs text-red-600 disabled:opacity-50">삭제</button>
