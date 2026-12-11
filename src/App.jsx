@@ -21,6 +21,7 @@ import ClassListPage from "./components/classList/ClassListPage.jsx";
 import AdminTutorApprovalPage from './components/admin/AdminTutorApprovalPage.jsx';
 import AdminMemberPage from './components/admin/AdminMemberPage.jsx';
 import AdminPaymentPage from './components/admin/AdminPaymentPage.jsx';
+import OperationsDashboard from './components/common/OperationsDashboard.jsx';
 import InstructorLayout from './components/instructor/InstructorLayout.jsx';
 import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
 import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
@@ -29,7 +30,6 @@ import InstructorProfilePage from './components/instructor/InstructorProfilePage
 import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
 import InstructorSchedulePage from './components/instructor/InstructorSchedulePage.jsx';
 import InstructorOnlineClassPage from './components/instructor/InstructorOnlineClassPage.jsx';
-import ReadyNotice from './components/common/ReadyNotice.jsx';
 import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
 import StudyLecturePage from './components/study/StudyLecturePage.jsx';
 import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
@@ -110,7 +110,7 @@ function App() {
                 <Route path="/support/inquiry" element={<InquiryPage />} />
                 </Route>
                 <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<Navigate to="tutors" replace />} />
+                    <Route index element={<OperationsDashboard mode="admin" />} />
                     <Route path="tutors" element={<AdminTutorApprovalPage />} />
                     <Route path="inquiry" element={<AdminInquiryPage />} />
                     <Route path="member" element={<AdminMemberPage />} />
@@ -126,7 +126,7 @@ function App() {
                     <Route path="classes/:classId/schedules" element={<InstructorSchedulePage />} />
                     <Route path="classes/:classId/students" element={<InstructorSchedulePage />} />
                     <Route path="classes/:classId/lectures" element={<InstructorOnlineClassPage />} />
-                    <Route path="dashboard" element={<ReadyNotice title="운영 현황" />} />
+                    <Route path="dashboard" element={<OperationsDashboard mode="tutor" />} />
                     <Route path="profile" element={<InstructorProfilePage />} />
                     <Route path="profile/password" element={<PasswordChangePage />} />
                     <Route path="profile/inquiries" element={<InstructorInquiryPage />} />

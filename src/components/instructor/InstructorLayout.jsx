@@ -8,7 +8,8 @@ function InstructorLayout() {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const classOperation = matchPath('/instructor/classes/:classId/:tab', pathname);
-    const figmaWidth = pathname === '/instructor' || pathname.startsWith('/instructor/profile')
+    const figmaWidth = pathname === '/instructor' || pathname === '/instructor/dashboard'
+        || pathname.startsWith('/instructor/profile')
         || ['schedules', 'students'].includes(classOperation?.params.tab);
     const hasWarnedRef = useRef(false);
 
