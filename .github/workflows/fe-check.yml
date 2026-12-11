@@ -14,6 +14,10 @@ concurrency:
   group: fe-check-${{ github.ref }}
   cancel-in-progress: true
 
+# 최소 권한 설정 (CodeQL 경고 방지)
+permissions:
+  contents: read
+
 jobs:
   fe-check:
     runs-on: ubuntu-latest
