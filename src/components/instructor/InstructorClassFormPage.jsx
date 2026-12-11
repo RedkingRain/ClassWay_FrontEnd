@@ -497,7 +497,20 @@ function InstructorClassFormPage() {
         }
     }
 
-    const displayedBannerSrc = bannerPreviewUrl || resolveImageUrl(existingThumbnailUrl);
+    function toSafeImageSrc(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return '';
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'blob:') {
+                return parsed.href;
+            }
+        } catch {
+            return '';
+        }
+        return '';
+    }
+
+    const displayedBannerSrc = toSafeImageSrc(bannerPreviewUrl || resolveImageUrl(existingThumbnailUrl));
 
     if (isPageLoading) {
         return (
