@@ -45,6 +45,7 @@ import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
 import AdminClassPage from './components/admin/AdminClassPage.jsx';
+import AdminCategoryPage from './components/admin/AdminCategoryPage.jsx';
 import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
 import MyReviewPage from './components/mypage/MyReviewPage.jsx';
 import MyWishPage from './components/mypage/MyWishPage.jsx';
@@ -115,6 +116,7 @@ function App() {
                     <Route path="inquiry" element={<AdminInquiryPage />} />
                     <Route path="member" element={<AdminMemberPage />} />
                     <Route path="classes" element={<AdminClassPage />} />
+                    <Route path="category" element={<AdminCategoryPage />} />
                     <Route path="payments" element={<AdminPaymentPage />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
