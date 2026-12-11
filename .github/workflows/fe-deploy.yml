@@ -1,0 +1,57 @@
+# =====================================================================
+# ClassWay FrontEnd PR 검증 워크플로우
+# - develop, main 브랜치로 PR 생성/업데이트 시 자동 실행됩니다.
+# - 통과 후 main에 머지되면 Vercel이 자동으로 빌드 및 배포를 수행합니다.
+# =====================================================================
+name: Frontend PR Check
+
+on:
+  pull_request:
+    branches: [ develop, main ]   # develop 및 main 대상 PR마다 실행
+
+# 같은 PR에 새 커밋이 올라오면 이전 커밋의 오래된 검사는 즉시 취소
+concurrency:
+  group: fe-check-${{ github.ref }}
+  cancel-in-progress: true
+
+# 최소 권한 설정 (CodeQL 경고 방지)
+permissions:
+  contents: read
+
+jobs:
+  fe-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1. 소스 코드 내려받기
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Step 2. Trivy 소스/패키지(package-lock.json) 보안 취약점 검사
+      - name: Trivy 패키지 취약점 검사
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'         # 도커 이미지가 아닌 파일시스템(npm 의존성) 검사
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '1'          # HIGH, CRITICAL 취약점 발견 시 실패 처리
+          ignore-unfixed: true    # 아직 패치가 없는 취약점은 제외
+          severity: 'CRITICAL,HIGH'
+
+      # Step 3. Node.js 20 설치 및 package-lock.json 기준 패키지 설치
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 의존성 설치
+        run: npm ci
+
+      # Step 4. ESLint 문법/코드 품질 검사
+      - name: ESLint 검사
+        run: npm run lint
+
+      # Step 5. Vite 프로덕션 빌드 검증
+      - name: 빌드 확인
+        run: npm run build
