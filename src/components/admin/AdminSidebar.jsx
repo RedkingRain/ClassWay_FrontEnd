@@ -13,6 +13,7 @@ const ADMIN_MENUS = [
     { label: '카테고리 관리' },
     { label: '배너 관리' },
     { label: '쿠폰 관리' },
+    { label: 'Passwordless 로그인', path: '/admin/passwordless' },
 ];
 
 // adminName: 로그인한 관리자 이름 (없으면 '운영 관리자')

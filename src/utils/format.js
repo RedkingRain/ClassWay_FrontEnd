@@ -103,3 +103,12 @@ export function toEmbedUrl(videoUrl) {
 
     return null;
 }
+
+// 남은 초 -> "02:59" (0보다 작으면 00:00)
+export function formatCountdown(seconds) {
+    const safeSeconds = Math.max(seconds, 0);
+    const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, '0');
+    const rest = String(safeSeconds % 60).padStart(2, '0');
+    return `${minutes}:${rest}`;
+}
+
