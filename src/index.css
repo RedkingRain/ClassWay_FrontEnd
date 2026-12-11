@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* 팀 공통 색 — 여기서 이름을 붙이면 bg-brand, text-brand 처럼 사용 가능 */
+@theme {
+    --color-brand: #133621; /* 모든 페이지 공통 메인 그린색 */
+    --color-point: #16A34A; /* 별이나 토글, 할인율같은 포인트 그린색 */
+    --color-brand-light: #E6EEE8; /* 마우스 호버 기능같은 연한 그린색 */
+    --color-brand-soft: #F2F7F3; /* 선택·호버 배경 (아주 연한 그린, 피그마 「선택된 행」 색) */
+    --color-brand-dark: #112117;   /* 푸터용 아주 진한 그린색 (피그마 푸터 색) */
+}
+
+/* 버튼에 마우스를 올리면 손가락 모양 (Tailwind v4는 기본이 화살표라서) */
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Tiptap 빈 에디터 안내 문구 (Placeholder가 data-placeholder에 넣어 준 글을 보여 줌) */
+.tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: #9ca3af;
+}
