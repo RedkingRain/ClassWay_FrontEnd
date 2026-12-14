@@ -160,7 +160,7 @@ function Login() {
                             type="radio"
                             name="loginType"
                             checked={loginType === "NORMAL"}
-                            disabled={isPasswordlessLocked}
+                            disabled={isPasswordlessLocked || isSubmitting}
                             onChange={() => changeLoginType("NORMAL")}
                             className="h-4 w-4 accent-brand"
                         />
@@ -171,7 +171,7 @@ function Login() {
                             type="radio"
                             name="loginType"
                             checked={loginType === "PASSWORDLESS"}
-                            disabled={isPasswordlessLocked}
+                            disabled={isPasswordlessLocked || isSubmitting}
                             onChange={() => changeLoginType("PASSWORDLESS")}
                             className="h-4 w-4 accent-brand"
                         />
