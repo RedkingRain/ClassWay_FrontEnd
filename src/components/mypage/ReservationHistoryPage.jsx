@@ -6,7 +6,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { formatDateWithDay, formatTime, toDateKey } from '../../utils/format.js';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import { ReservationHistorySkeleton } from './OrderSkeletons.jsx';
-import defaultBanner from '../../assets/classway-default-banner.png';
+import defaultBanner from '../../assets/classway-default-banner.webp';
 
 const STATUS_FILTERS = [
     { value: 'ALL', label: '전체' },

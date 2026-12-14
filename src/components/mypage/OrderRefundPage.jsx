@@ -7,7 +7,7 @@ import { formatDate, formatTime } from "../../utils/format.js";
 import Dropdown from "../common/Dropdown.jsx";
 import TermsModal from "../common/TermsModal.jsx";
 import { OrderRefundSkeleton } from "./OrderSkeletons.jsx";
-import defaultBanner from "../../assets/classway-default-banner.png";
+import defaultBanner from "../../assets/classway-default-banner.webp";
 
 const CANCEL_REASONS = [
     {

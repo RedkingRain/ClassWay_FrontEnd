@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useApiData } from '../../utils/api.js';
 import { isExternalLink, isSafeInternalLink } from '../../utils/link.js';
-import defaultBannerImage from '../../assets/classway-default-banner.png';
+import defaultBannerImage from '../../assets/classway-default-banner.webp';
 
 const AUTO_DELAY = 4000; // 자동 넘김 간격 (4초)
 
