@@ -11,6 +11,8 @@ const RESULT_TEXT = {
     STOPPED: { title: "인증 중단", description: "인증을 계속할 수 없습니다. 다시 시도해 주세요.", color: "text-red-600" },
 };
 
+const CANCEL_FAILED_TEXT = "취소를 확인하지 못했습니다. 휴대폰 앱에 승인 요청이 남아 있으면 거부해 주세요.";
+
 function PasswordlessLogin({ email, onEmailChange, onSuccess, onSwitchToNormal, onLockChange }) {
     // IDLE, WAITING, APPROVED, EXPIRED, CANCELED, FAILED, STOPPED
     const [status, setStatus] = useState("IDLE");
@@ -163,12 +165,13 @@ function PasswordlessLogin({ email, onEmailChange, onSuccess, onSwitchToNormal, 
         setStatus("IDLE");
         setIsCanceling(true);
         try {
-            await fetch(`${API_BASE_URL}/auth/passwordless/cancel`, {
+            const response = await fetch(`${API_BASE_URL}/auth/passwordless/cancel`, {
                 method: "POST",
                 credentials: "include",
             });
+            if (!response.ok) setMessage(CANCEL_FAILED_TEXT);
         } catch {
-            // 취소가 실패해도 앱 요청은 남은 시간이 지나면 저절로 끝남
+            setMessage(CANCEL_FAILED_TEXT);
         } finally {
             setIsCanceling(false);
         }
@@ -185,7 +188,7 @@ function PasswordlessLogin({ email, onEmailChange, onSuccess, onSwitchToNormal, 
                 name="email"
                 placeholder="이메일"
                 value={email}
-                disabled={isWaiting || status === "APPROVED"}
+                disabled={isStarting || isWaiting || status === "APPROVED"}
                 onChange={(e) => {
                     onEmailChange(e.target.value);
                     if (message) setMessage("");

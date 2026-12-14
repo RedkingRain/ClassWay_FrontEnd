@@ -24,7 +24,14 @@ function PasswordlessSettingPage({ basePath }) {
         authFetch('/user/passwordless').then(async (response) => {
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success || !result.data) throw new Error(result.message || '등록 여부를 불러오지 못했습니다.');
-            if (!ignore) setEnabled(Boolean(result.data.enabled));
+            if (ignore) return;
+            setEnabled(Boolean(result.data.enabled));
+            if (result.data.enabled) return;
+
+            // QR을 찍고 등록 화면을 바로 닫으면 서버에 저장되지 않아서, 미등록이면 한 번 더 확인
+            const checkResponse = await authFetch('/user/passwordless/register/check', { method: 'POST' }).catch(() => null);
+            const checkResult = await checkResponse?.json().catch(() => null);
+            if (!ignore && checkResult?.data?.enabled) setEnabled(true);
         }).catch((error) => {
             if (!ignore) setLoadError(error instanceof TypeError ? '서버에 연결할 수 없습니다.' : error.message);
         });
