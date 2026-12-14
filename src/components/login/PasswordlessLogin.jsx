@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { AlertCircle, Clock } from "lucide-react";
 import { API_BASE_URL } from "../../utils/auth.js";
 import { formatCountdown } from "../../utils/format.js";
@@ -31,14 +31,6 @@ function PasswordlessLogin({ email, onEmailChange, onSuccess, onSwitchToNormal, 
     // 보낸 결과 확인, 취소 응답이 늦게 오면 쿠키를 바꿀 수 있어서 끝날 때까지 새 요청을 막음
     const isBusy = isStarting || isChecking || isCanceling;
     const isLocked = isWaiting || isBusy;
-    const isOnScreenRef = useRef(true);
-
-    useEffect(() => {
-        isOnScreenRef.current = true;
-        return () => {
-            isOnScreenRef.current = false;
-        };
-    }, []);
 
     useEffect(() => {
         onLockChange(isLocked);
@@ -71,13 +63,14 @@ function PasswordlessLogin({ email, onEmailChange, onSuccess, onSwitchToNormal, 
                 });
                 const result = await response.json().catch(() => ({}));
 
+                // 취소하거나 화면을 떠난 뒤 온 응답은 승인이어도 무시
+                if (isStopped) return;
+
                 if (response.ok && result.success && result.data?.status === "APPROVED") {
-                    if (!isOnScreenRef.current) return;
                     setStatus("APPROVED");
                     onSuccess(result.data.login).catch(() => setStatus("FAILED"));
                     return;
                 }
-                if (isStopped) return;
 
                 if (response.status === 401) {
                     setStatus(Date.now() >= endTime ? "EXPIRED" : "STOPPED");
