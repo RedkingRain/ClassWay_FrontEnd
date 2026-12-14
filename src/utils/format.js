@@ -98,7 +98,9 @@ export function toEmbedUrl(videoUrl) {
         const queryHash = url.searchParams.get('h');
         if (queryHash !== null && !/^[A-Za-z0-9]+$/.test(queryHash)) return null;
         const hash = match[2] ?? queryHash;
-        return `https://player.vimeo.com/video/${match[1]}${hash ? `?h=${hash}` : ''}`;
+        const embed = new URL(`https://player.vimeo.com/video/${match[1]}`);
+        if (hash) embed.searchParams.set('h', hash);
+        return embed.toString();
     }
 
     return null;

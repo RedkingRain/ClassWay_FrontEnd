@@ -51,12 +51,18 @@ export function useApiData(path) {
 // 헤더 메뉴, 메인, 클래스 목록이 한 화면에서 같이 불러서 첫 요청을 기억해 두고 나눠 씀 (새로고침 전까지 다시 받지 않음)
 let categoriesPromise = null;
 
+export function invalidateCategories() {
+    categoriesPromise = null;
+    window.dispatchEvent(new Event('categories-changed'));
+}
+
 function fetchCategories() {
     if (!categoriesPromise) {
-        categoriesPromise = fetchApiData('/categories').catch((error) => {
-            categoriesPromise = null; // 실패는 기억하지 않아야 다음에 다시 요청함
+        const request = fetchApiData('/categories').catch((error) => {
+            if (categoriesPromise === request) categoriesPromise = null; // 현재 요청의 실패만 캐시 해제
             throw error;
         });
+        categoriesPromise = request;
     }
     return categoriesPromise;
 }
@@ -67,17 +73,24 @@ export function useCategories() {
 
     useEffect(() => {
         let ignore = false; // 화면이 사라진 뒤 온 응답 무시
+        let requestId = 0;
 
-        fetchCategories()
+        function reload() {
+            const currentRequestId = ++requestId;
+            fetchCategories()
             .then((data) => {
-                if (!ignore) setLoaded({ state: 'done', data });
+                if (!ignore && currentRequestId === requestId) setLoaded({ state: 'done', data });
             })
             .catch(() => {
-                if (!ignore) setLoaded({ state: 'error', data: [] });
+                if (!ignore && currentRequestId === requestId) setLoaded({ state: 'error', data: [] });
             });
+        }
+        reload();
+        window.addEventListener('categories-changed', reload);
 
         return () => {
             ignore = true;
+            window.removeEventListener('categories-changed', reload);
         };
     }, []);
 

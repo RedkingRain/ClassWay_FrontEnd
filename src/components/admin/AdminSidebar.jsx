@@ -4,13 +4,13 @@ import { ChevronRight } from 'lucide-react';
 // 관리자 메뉴 목록 — path가 있는 메뉴만 이동 가능
 // 나머지는 아직 화면이 없어서 「준비 중」(클릭 안 됨), 화면이 생기면 path만 추가
 const ADMIN_MENUS = [
-    { label: '운영 통계' },
+    { label: '운영 통계', path: '/admin' },
     { label: '클래스 관리', path: '/admin/classes' },
     { label: '강사 승인', path: '/admin/tutors' },
     { label: '회원 관리', path: '/admin/member' },
     { label: '결제 · 환불', path: '/admin/payments' },
     { label: '고객 문의', path: '/admin/inquiry' },
-    { label: '카테고리 관리' },
+    { label: '카테고리 관리', path: '/admin/category' },
     { label: '배너 관리' },
     { label: '쿠폰 관리' },
     { label: 'Passwordless 로그인', path: '/admin/passwordless' },
