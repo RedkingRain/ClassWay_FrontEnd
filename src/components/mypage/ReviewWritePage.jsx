@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { authFetch } from '../../utils/auth.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { formatDateWithDay, formatTime, toDateKey } from '../../utils/format.js';
-import defaultBanner from '../../assets/classway-default-banner.png';
+import defaultBanner from '../../assets/classway-default-banner.webp';
 
 function ReviewWriteForm({ reservationId }) {
     const navigate = useNavigate();

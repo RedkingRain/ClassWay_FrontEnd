@@ -11,7 +11,7 @@ import {
     PaymentInfoSkeleton,
     RefundHistoryListSkeleton,
 } from './OrderSkeletons.jsx';
-import defaultBanner from '../../assets/classway-default-banner.png';
+import defaultBanner from '../../assets/classway-default-banner.webp';
 
 const ORDER_STATUS_META = {
     PAID: { label: '결제완료', className: 'text-point' },
