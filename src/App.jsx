@@ -42,6 +42,9 @@ const StudyPostFormPage = lazy(() => import('./components/study/StudyPostFormPag
 const MyPageLayout = lazy(() => import('./components/mypage/MyPageLayout.jsx'));
 const MyAccountPage = lazy(() => import('./components/mypage/MyAccountPage.jsx'));
 const PasswordChangePage = lazy(() => import('./components/mypage/PasswordChangePage.jsx'));
+const PasswordlessResetPage = lazy(() => import('./components/login/PasswordlessResetPage.jsx'));
+const PasswordlessSettingPage = lazy(() => import('./components/mypage/PasswordlessSettingPage.jsx'));
+const PasswordlessRegisterPage = lazy(() => import('./components/mypage/PasswordlessRegisterPage.jsx'));
 const PaymentHistoryPage = lazy(() => import('./components/mypage/PaymentHistoryPage.jsx'));
 const OrderDetailPage = lazy(() => import('./components/mypage/OrderDetailPage.jsx'));
 const OrderRefundPage = lazy(() => import('./components/mypage/OrderRefundPage.jsx'));
@@ -67,6 +70,7 @@ function App() {
                 <Route path="/" element={<MainPage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/login/find_account" element={<FindAccountPage />} />
+                <Route path="/auth/passwordless/reset" element={<PasswordlessResetPage />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/auth/social/result" element={<SocialResultPage />} />
                 <Route path="/classes" element={<ClassListPage />} />
@@ -84,6 +88,8 @@ function App() {
                 <Route path="/auth/account" element={<MyPageLayout figmaWidth />}>
                     <Route index element={<MyAccountPage />} />
                     <Route path="password" element={<PasswordChangePage />} />
+                    <Route path="passwordless" element={<PasswordlessSettingPage basePath="/auth/account/passwordless" />} />
+                    <Route path="passwordless/register" element={<PasswordlessRegisterPage basePath="/auth/account/passwordless" />} />
                 </Route>
                 <Route path="/my" element={<MyPageLayout />}>
                     <Route path="account" element={<Navigate to="/auth/account" replace />} />
@@ -119,6 +125,8 @@ function App() {
                     <Route path="classes" element={<AdminClassPage />} />
                     <Route path="category" element={<AdminCategoryPage />} />
                     <Route path="payments" element={<AdminPaymentPage />} />
+                    <Route path="passwordless" element={<PasswordlessSettingPage basePath="/admin/passwordless" />} />
+                    <Route path="passwordless/register" element={<PasswordlessRegisterPage basePath="/admin/passwordless" />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
                     <Route index element={<InstructorIndex />} />

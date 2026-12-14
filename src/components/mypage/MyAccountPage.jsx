@@ -93,6 +93,7 @@ function MyAccountPage() {
                 </Link> : <div className="flex items-center justify-between border-b border-[#eee] px-6 py-5 text-[#5c5c5c]">
                     <span>비밀번호 변경<span className="mt-1 block text-xs">소셜 로그인 계정은 사용할 수 없습니다</span></span><span aria-hidden="true">›</span>
                 </div>}
+                <Link to="/auth/account/passwordless" className="flex items-center justify-between border-b border-[#eee] px-6 py-5 hover:bg-gray-50"><span>Passwordless 로그인</span><span aria-hidden="true">›</span></Link>
                 <Link to="/auth/withdraw" className="flex items-center justify-between px-6 py-5 hover:bg-gray-50"><span>회원 탈퇴</span><span aria-hidden="true">›</span></Link>
             </div>
         </div>}
