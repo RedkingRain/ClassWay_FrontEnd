@@ -306,7 +306,7 @@ function Login() {
                             id="not-found-modal-title"
                             className="text-lg font-bold leading-snug text-gray-900"
                         >
-                            소셜 계정으로 가입된 정보가 없습니다
+                            가입된 계정 정보가 없습니다
                         </h2>
                         <p
                             id="not-found-modal-desc"
