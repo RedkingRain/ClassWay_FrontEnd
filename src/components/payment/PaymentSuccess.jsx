@@ -67,8 +67,8 @@ export default function PaymentSuccess() {
 
                 if (response.ok && result.success && result.data) {
                     applyConfirmResponse(result.data, orderId);
-                } else {
-                    // 2. 승인 응답이 명시적으로 실패(400/500 등)한 경우: 대기 주문 취소로 선점 좌석 해제
+                } else if (response.status >= 400 && response.status < 500) {
+                    // 2. 4xx 사전 검증 실패(Toss 승인 전 PENDING 상태): 대기 주문 취소로 선점 좌석 해제
                     await cancelPendingOrder(orderId);
                     setOrderData({
                         orderNo: orderId,
@@ -76,6 +76,13 @@ export default function PaymentSuccess() {
                         errorMessage: result.message || '결제 검증 중 오류가 발생했습니다.',
                     });
                     setViewStatus('PAYMENT_FAILED');
+                } else {
+                    // 3. 5xx 서버 오류 등 승인 여부가 불명확한 경우: 취소하지 않고 PROCESSING으로 전환
+                    setOrderData({
+                        orderNo: orderId,
+                        paymentStatus: '처리 중',
+                    });
+                    setViewStatus('PROCESSING');
                 }
             } catch (err) {
                 console.error('결제 승인 통신 에러:', err);
