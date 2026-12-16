@@ -25,7 +25,7 @@ jobs:
     steps:
       # Step 1. 소스 코드 내려받기
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Step 2. Trivy 소스/패키지(package-lock.json) 보안 취약점 검사
       - name: Trivy 패키지 취약점 검사
