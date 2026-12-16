@@ -12,11 +12,9 @@ function EventClassSection() {
 
     if (state === 'loading') {
         return (
-            <section className="bg-brand py-14">
-                <div className="mx-auto max-w-6xl px-4">
-                    <h2 className="mb-5 text-2xl font-semibold text-white">이벤트 중인 클래스</h2>
-                    <ClassGridSkeleton count={4} />
-                </div>
+            <section className="mx-auto max-w-6xl px-4 py-10">
+                <h2 className="mb-5 text-2xl font-semibold text-gray-900">이벤트 중인 클래스</h2>
+                <ClassGridSkeleton count={4} />
             </section>
         );
     }
@@ -26,10 +24,15 @@ function EventClassSection() {
     }
 
     return (
-        <section className="bg-brand py-14">
-            <div className="mx-auto max-w-6xl px-4">
-                <ClassSlider title="이벤트 중인 클래스" classes={classes} showEventLabel dark />
-            </div>
+        <section className="mx-auto max-w-6xl px-4 py-10">
+            <ClassSlider
+                eyebrow="EVENT"
+                title="이벤트 중인 클래스"
+                description="지금 할인 중인 클래스를 놓치지 마세요."
+                classes={classes}
+                showEventLabel
+                featured
+            />
         </section>
     );
 }

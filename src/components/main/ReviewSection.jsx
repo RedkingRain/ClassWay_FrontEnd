@@ -13,7 +13,7 @@ function ReviewSection() {
     }
 
     return (
-        <section className="bg-[#F7F7F5] py-11">
+        <section className="mt-10 bg-[#F7F7F5] py-16">
             <div className="mx-auto max-w-6xl px-4">
                 <h2 className="mb-6 text-2xl font-semibold text-gray-900">수강생 후기</h2>
 
