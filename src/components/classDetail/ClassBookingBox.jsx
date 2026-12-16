@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Minus, Plus } from 'lucide-react';
+import { ChevronRight, Minus, Plus } from 'lucide-react';
 import DatePicker from '../common/DatePicker.jsx';
 import ConfirmModal from '../common/ConfirmModal.jsx';
 import { useAuth } from '../../contexts/AuthContext.jsx';
@@ -294,19 +294,6 @@ function ClassBookingBox({ detail }) {
                     {isOverCapacity && (
                         <p className="mt-2 text-sm text-red-600">남은 자리보다 많이 선택했습니다. 인원을 다시 선택해 주세요.</p>
                     )}
-
-                    {/* 옵션은 3차 MVP */}
-                    <p className="mb-2 mt-5 text-sm font-semibold text-gray-900">옵션</p>
-                    <div className="relative">
-                        <select
-                            disabled
-                            aria-label="옵션 선택"
-                            className="h-11 w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 pl-4 pr-10 text-sm text-gray-400"
-                        >
-                            <option>옵션 (3차 MVP 예정)</option>
-                        </select>
-                        <ChevronDown size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-300" />
-                    </div>
 
                     <hr className="my-5 border-gray-200" />
 
