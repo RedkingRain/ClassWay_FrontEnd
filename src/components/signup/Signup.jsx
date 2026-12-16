@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Eye, EyeOff, FileText, Paperclip, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { API_BASE_URL } from '../../utils/auth.js';
+import { PASSWORD_RULE_GUIDE, validatePasswordRule } from '../../utils/password.js';
 import TermsModal from '../common/TermsModal.jsx';
 import { getSocialErrorMessage, startSocial } from '../../utils/social.js';
 import SocialLoginButtons from '../common/SocialLoginButtons.jsx';
@@ -370,6 +371,10 @@ function Signup() {
             setSubmitError('필수 정보를 모두 입력해 주세요.');
             return;
         }
+        if (!validatePasswordRule(password)) {
+            setSubmitError(`비밀번호 규칙을 확인해 주세요. (${PASSWORD_RULE_GUIDE})`);
+            return;
+        }
         if (password !== passwordConfirm) {
             setSubmitError('비밀번호가 일치하지 않습니다.');
             return;
@@ -661,8 +666,13 @@ function Signup() {
                         </button>
                     </div>
                     <p className="mt-1.5 text-xs text-gray-500">
-                        [비밀번호 규칙: 예) 영문 · 숫자 · 특수문자 포함 8자 이상]
+                        {PASSWORD_RULE_GUIDE}
                     </p>
+                    {password.length > 0 && !validatePasswordRule(password) && (
+                        <p className="mt-1 text-xs text-red-600">
+                            비밀번호 규칙에 부합하지 않습니다. ({PASSWORD_RULE_GUIDE})
+                        </p>
+                    )}
                 </div>
 
                 {/* 비밀번호 확인 입력 (눈 아이콘으로 보기/숨기기 토글) */}

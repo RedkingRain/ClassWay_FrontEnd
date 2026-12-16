@@ -1,3 +1,5 @@
+import { isExternalLink } from './link.js';
+
 // 강사가 쓴 HTML 태그에는 className을 붙일 수 없어서 바깥에서 안쪽 태그 모양을 정함 (클래스 소개, 강의, 게시물 본문 공통)
 export const CONTENT_HTML_CLASS = `leading-relaxed text-gray-700
     [&_p]:mb-3
@@ -17,5 +19,6 @@ export function openContentLinkInNewTab(event) {
     const link = event.target.closest('a');
     if (!link) return;
     event.preventDefault();
+    if (!isExternalLink(link.href)) return;
     window.open(link.href, '_blank', 'noopener,noreferrer');
 }

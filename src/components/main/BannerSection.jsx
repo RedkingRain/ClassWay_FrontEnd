@@ -3,13 +3,22 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useApiData } from '../../utils/api.js';
 import { isExternalLink, isSafeInternalLink } from '../../utils/link.js';
-import defaultBannerImage from '../../assets/classway-default-banner.png';
+import defaultBannerImage from '../../assets/classway-default-banner.webp';
 
 const AUTO_DELAY = 4000; // 자동 넘김 간격 (4초)
 
 // 배너 1장: 주소 모양에 따라 같은 창 / 새 창 / 링크 없이 이미지만
-function BannerSlide({ banner }) {
-    const image = <img src={banner.imageUrl} alt={banner.title} className="h-full w-full object-cover" />;
+function BannerSlide({ banner, isFirst }) {
+    // 처음 보이는 배너가 먼저 뜨도록 나머지는 늦게 받음
+    const image = (
+        <img
+            src={banner.imageUrl}
+            alt={banner.title}
+            loading={isFirst ? 'eager' : 'lazy'}
+            fetchPriority={isFirst ? 'high' : 'auto'}
+            className="h-full w-full object-cover"
+        />
+    );
 
     if (isSafeInternalLink(banner.linkUrl)) {
         return (
@@ -103,7 +112,7 @@ function BannerSection() {
                     {banners.map((banner, index) => (
                         // inert: 화면 밖 배너는 Tab 키, 화면 읽기 프로그램이 건너뛰게
                         <li key={banner.bannerId} inert={index !== current} className="h-full w-full shrink-0">
-                            <BannerSlide banner={banner} />
+                            <BannerSlide banner={banner} isFirst={index === 0} />
                         </li>
                     ))}
                 </ul>

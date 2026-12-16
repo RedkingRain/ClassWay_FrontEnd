@@ -1,0 +1,25 @@
+# =====================================================================
+# Dependabot 자동 의존성·GitHub Actions 업데이트 설정
+# - SHA로 고정된 GitHub Actions 및 npm 의존성 보안/버전 업데이트 PR을 주간 생성합니다.
+# =====================================================================
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      tiptap:
+        patterns:
+          - "@tiptap/*"
+      tailwindcss:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"

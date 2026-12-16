@@ -15,10 +15,14 @@ function MainPage() {
             {/* MAIN-004 홍보 배너 */}
             <BannerSection />
 
-            {/* MAIN-002 카테고리 탐색 (불러오는 중, 실패면 숨김) */}
-            {categoryState === 'done' && (
+            {/* MAIN-002 카테고리 탐색 (실패면 숨김, 불러오는 중에는 아래가 밀리지 않게 빈 자리) */}
+            {categoryState !== 'error' && (
                 <section className="mx-auto max-w-6xl px-4 pt-14 pb-10">
-                    <CategoryIconRow categories={categories} />
+                    {categoryState === 'loading' ? (
+                        <div className="h-20" />
+                    ) : (
+                        <CategoryIconRow categories={categories} />
+                    )}
                 </section>
             )}
 

@@ -7,7 +7,7 @@ import { formatDate, toDateKey } from '../../utils/format.js';
 import Dropdown from '../common/Dropdown.jsx';
 import AlertModal from '../common/AlertModal.jsx';
 import { PaymentHistorySkeleton } from './OrderSkeletons.jsx';
-import defaultBanner from '../../assets/classway-default-banner.png';
+import defaultBanner from '../../assets/classway-default-banner.webp';
 
 // 1-A 결정: 부분취소(PARTIAL_REFUNDED)는 결제완료 탭에 포함
 const STATUS_FILTERS = [

@@ -1,60 +1,64 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import ClassDetailPage from "./components/classDetail/ClassDetailPage.jsx";
-import SupportLayout from './components/main/SupportLayout.jsx';
-import TermsPage from './components/main/TermsPage.jsx';
-import InquiryPage from './components/main/InquiryPage.jsx';
 
 // 공통 틀
 import Layout from './components/main/Layout.jsx';
+import SupportLayout from './components/main/SupportLayout.jsx';
 
-// 각 페이지
+// 첫 화면과 Layout 밖 화면은 바로 받음
 import MainPage from './components/main/MainPage.jsx';
-import Login from './components/login/Login.jsx'
-import FindAccountPage from './components/login/FindAccountPage.jsx';
-import Signup from './components/signup/Signup.jsx';
-import SocialResultPage from './components/login/SocialResultPage.jsx';
-import CartPaymentPage from './components/cart/CartPaymentPage.jsx';
-import PaymentSuccess from './components/payment/PaymentSuccess.jsx';
-import PaymentFail from './components/payment/PaymentFail.jsx';
-import OrderComplete from './components/payment/OrderComplete.jsx';
-import ClassListPage from "./components/classList/ClassListPage.jsx";
-import AdminTutorApprovalPage from './components/admin/AdminTutorApprovalPage.jsx';
-import AdminMemberPage from './components/admin/AdminMemberPage.jsx';
-import AdminPaymentPage from './components/admin/AdminPaymentPage.jsx';
-import OperationsDashboard from './components/common/OperationsDashboard.jsx';
-import InstructorLayout from './components/instructor/InstructorLayout.jsx';
-import InstructorClassListPage from './components/instructor/InstructorClassListPage.jsx';
-import InstructorClassFormPage from './components/instructor/InstructorClassFormPage.jsx';
-import InstructorIndex from './components/instructor/InstructorIndex.jsx';
-import InstructorProfilePage from './components/instructor/InstructorProfilePage.jsx';
-import InstructorInquiryPage from './components/instructor/InstructorInquiryPage.jsx';
-import InstructorSchedulePage from './components/instructor/InstructorSchedulePage.jsx';
-import InstructorOnlineClassPage from './components/instructor/InstructorOnlineClassPage.jsx';
-import StudyDashboardPage from './components/study/StudyDashboardPage.jsx';
-import StudyLecturePage from './components/study/StudyLecturePage.jsx';
-import StudyLectureFormPage from './components/study/StudyLectureFormPage.jsx';
-import MyPageLayout from './components/mypage/MyPageLayout.jsx';
-import MyAccountPage from './components/mypage/MyAccountPage.jsx';
-import PasswordChangePage from './components/mypage/PasswordChangePage.jsx';
 import WithdrawPage from './components/mypage/WithdrawPage.jsx';
-import PaymentHistoryPage from './components/mypage/PaymentHistoryPage.jsx';
-import OrderDetailPage from './components/mypage/OrderDetailPage.jsx';
-import OrderRefundPage from './components/mypage/OrderRefundPage.jsx';
-import StudyPostPage from "./components/study/StudyPostPage.jsx";
-import StudyPostFormPage from "./components/study/StudyPostFormPage.jsx";
-import AdminLayout from './components/admin/AdminLayout.jsx';
-import AdminInquiryPage from './components/admin/AdminInquiryPage.jsx';
-import AdminClassPage from './components/admin/AdminClassPage.jsx';
-import AdminCategoryPage from './components/admin/AdminCategoryPage.jsx';
-import ReservationHistoryPage from "./components/mypage/ReservationHistoryPage.jsx";
-import MyReviewPage from './components/mypage/MyReviewPage.jsx';
-import MyWishPage from './components/mypage/MyWishPage.jsx';
-import MyClassQnaPage from './components/mypage/MyClassQnaPage.jsx';
-import MyPostsLayout from './components/mypage/MyPostsLayout.jsx';
-import ReviewWritePage from './components/mypage/ReviewWritePage.jsx';
-import AlarmSettingPage from './components/mypage/AlarmSettingPage.jsx';
-// 다른 팀원 페이지는 여기에 import 추가
-// 예) import LoginPage from './components/login/LoginPage.jsx';
+
+// 처음부터 전부 받으면 첫 화면이 느려서, 그 화면에 들어갈 때 코드를 받음
+const ClassDetailPage = lazy(() => import('./components/classDetail/ClassDetailPage.jsx'));
+const TermsPage = lazy(() => import('./components/main/TermsPage.jsx'));
+const InquiryPage = lazy(() => import('./components/main/InquiryPage.jsx'));
+const Login = lazy(() => import('./components/login/Login.jsx'));
+const FindAccountPage = lazy(() => import('./components/login/FindAccountPage.jsx'));
+const Signup = lazy(() => import('./components/signup/Signup.jsx'));
+const SocialResultPage = lazy(() => import('./components/login/SocialResultPage.jsx'));
+const CartPaymentPage = lazy(() => import('./components/cart/CartPaymentPage.jsx'));
+const PaymentSuccess = lazy(() => import('./components/payment/PaymentSuccess.jsx'));
+const PaymentFail = lazy(() => import('./components/payment/PaymentFail.jsx'));
+const OrderComplete = lazy(() => import('./components/payment/OrderComplete.jsx'));
+const ClassListPage = lazy(() => import('./components/classList/ClassListPage.jsx'));
+const AdminTutorApprovalPage = lazy(() => import('./components/admin/AdminTutorApprovalPage.jsx'));
+const AdminMemberPage = lazy(() => import('./components/admin/AdminMemberPage.jsx'));
+const AdminPaymentPage = lazy(() => import('./components/admin/AdminPaymentPage.jsx'));
+const OperationsDashboard = lazy(() => import('./components/common/OperationsDashboard.jsx'));
+const InstructorLayout = lazy(() => import('./components/instructor/InstructorLayout.jsx'));
+const InstructorClassListPage = lazy(() => import('./components/instructor/InstructorClassListPage.jsx'));
+const InstructorClassFormPage = lazy(() => import('./components/instructor/InstructorClassFormPage.jsx'));
+const InstructorIndex = lazy(() => import('./components/instructor/InstructorIndex.jsx'));
+const InstructorProfilePage = lazy(() => import('./components/instructor/InstructorProfilePage.jsx'));
+const InstructorInquiryPage = lazy(() => import('./components/instructor/InstructorInquiryPage.jsx'));
+const InstructorSchedulePage = lazy(() => import('./components/instructor/InstructorSchedulePage.jsx'));
+const InstructorOnlineClassPage = lazy(() => import('./components/instructor/InstructorOnlineClassPage.jsx'));
+const StudyDashboardPage = lazy(() => import('./components/study/StudyDashboardPage.jsx'));
+const StudyLecturePage = lazy(() => import('./components/study/StudyLecturePage.jsx'));
+const StudyLectureFormPage = lazy(() => import('./components/study/StudyLectureFormPage.jsx'));
+const StudyPostPage = lazy(() => import('./components/study/StudyPostPage.jsx'));
+const StudyPostFormPage = lazy(() => import('./components/study/StudyPostFormPage.jsx'));
+const MyPageLayout = lazy(() => import('./components/mypage/MyPageLayout.jsx'));
+const MyAccountPage = lazy(() => import('./components/mypage/MyAccountPage.jsx'));
+const PasswordChangePage = lazy(() => import('./components/mypage/PasswordChangePage.jsx'));
+const PasswordlessResetPage = lazy(() => import('./components/login/PasswordlessResetPage.jsx'));
+const PasswordlessSettingPage = lazy(() => import('./components/mypage/PasswordlessSettingPage.jsx'));
+const PasswordlessRegisterPage = lazy(() => import('./components/mypage/PasswordlessRegisterPage.jsx'));
+const PaymentHistoryPage = lazy(() => import('./components/mypage/PaymentHistoryPage.jsx'));
+const OrderDetailPage = lazy(() => import('./components/mypage/OrderDetailPage.jsx'));
+const OrderRefundPage = lazy(() => import('./components/mypage/OrderRefundPage.jsx'));
+const ReservationHistoryPage = lazy(() => import('./components/mypage/ReservationHistoryPage.jsx'));
+const MyReviewPage = lazy(() => import('./components/mypage/MyReviewPage.jsx'));
+const MyWishPage = lazy(() => import('./components/mypage/MyWishPage.jsx'));
+const MyClassQnaPage = lazy(() => import('./components/mypage/MyClassQnaPage.jsx'));
+const MyPostsLayout = lazy(() => import('./components/mypage/MyPostsLayout.jsx'));
+const ReviewWritePage = lazy(() => import('./components/mypage/ReviewWritePage.jsx'));
+const AlarmSettingPage = lazy(() => import('./components/mypage/AlarmSettingPage.jsx'));
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout.jsx'));
+const AdminInquiryPage = lazy(() => import('./components/admin/AdminInquiryPage.jsx'));
+const AdminClassPage = lazy(() => import('./components/admin/AdminClassPage.jsx'));
+const AdminCategoryPage = lazy(() => import('./components/admin/AdminCategoryPage.jsx'));
 
 function App() {
     return (
@@ -66,6 +70,7 @@ function App() {
                 <Route path="/" element={<MainPage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/login/find_account" element={<FindAccountPage />} />
+                <Route path="/auth/passwordless/reset" element={<PasswordlessResetPage />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/auth/social/result" element={<SocialResultPage />} />
                 <Route path="/classes" element={<ClassListPage />} />
@@ -83,6 +88,8 @@ function App() {
                 <Route path="/auth/account" element={<MyPageLayout figmaWidth />}>
                     <Route index element={<MyAccountPage />} />
                     <Route path="password" element={<PasswordChangePage />} />
+                    <Route path="passwordless" element={<PasswordlessSettingPage basePath="/auth/account/passwordless" />} />
+                    <Route path="passwordless/register" element={<PasswordlessRegisterPage basePath="/auth/account/passwordless" />} />
                 </Route>
                 <Route path="/my" element={<MyPageLayout />}>
                     <Route path="account" element={<Navigate to="/auth/account" replace />} />
@@ -118,6 +125,8 @@ function App() {
                     <Route path="classes" element={<AdminClassPage />} />
                     <Route path="category" element={<AdminCategoryPage />} />
                     <Route path="payments" element={<AdminPaymentPage />} />
+                    <Route path="passwordless" element={<PasswordlessSettingPage basePath="/admin/passwordless" />} />
+                    <Route path="passwordless/register" element={<PasswordlessRegisterPage basePath="/admin/passwordless" />} />
                 </Route>
                 <Route path="/instructor" element={<InstructorLayout />}>
                     <Route index element={<InstructorIndex />} />

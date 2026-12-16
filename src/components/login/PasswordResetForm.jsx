@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Eye, EyeOff } from 'lucide-react';
 import { API_BASE_URL } from '../../utils/auth.js';
+import { PASSWORD_RULE_GUIDE, validatePasswordRule } from '../../utils/password.js';
 
 // 이메일 인증번호 유효 시간 (3분 = 179초 -> 02:59부터 카운트다운)
 const AUTH_CODE_SECONDS = 179;
@@ -10,30 +11,6 @@ function formatTimer(seconds) {
     const min = String(Math.floor(seconds / 60)).padStart(2, '0');
     const sec = String(seconds % 60).padStart(2, '0');
     return `${min}:${sec}`;
-}
-
-/**
- * 비밀번호 규칙 검증 함수
- * - 영문 8~12자
- * - 숫자 2~4자
- * - 특수기호 1자 이상 포함
- * - 공백 없이 총 12자 이상
- */
-function validatePasswordRule(pw) {
-    if (!pw || /\s/.test(pw) || pw.length < 12) {
-        return false;
-    }
-    const letterCount = (pw.match(/[a-zA-Z]/g) || []).length;
-    const digitCount = (pw.match(/[0-9]/g) || []).length;
-    const specialCount = (pw.match(/[^a-zA-Z0-9\s]/g) || []).length;
-
-    return (
-        letterCount >= 8 &&
-        letterCount <= 12 &&
-        digitCount >= 2 &&
-        digitCount <= 4 &&
-        specialCount >= 1
-    );
 }
 
 /**
@@ -470,7 +447,7 @@ function PasswordResetForm({ defaultEmail = '', onSuccess }) {
                         </div>
                         {newPassword.length > 0 && !isPasswordRuleValid && (
                             <p className="mt-1.5 text-xs text-red-600">
-                                비밀번호 규칙에 부합하지 않습니다. (영문 8~12자, 숫자 2~4자, 특수기호 포함, 총 12자 이상)
+                                비밀번호 규칙에 부합하지 않습니다. ({PASSWORD_RULE_GUIDE})
                             </p>
                         )}
                     </div>
