@@ -6,8 +6,8 @@ import ClassTypeTabs from '../common/ClassTypeTabs.jsx';
 import ClassGridSkeleton from '../common/ClassGridSkeleton.jsx';
 import { useApiData } from '../../utils/api.js';
 
-// 4개씩 2줄이라 8개
-const MAIN_CLASS_COUNT = 8;
+// 4개씩 4줄
+const MAIN_CLASS_COUNT = 16;
 
 // 메인 전체 클래스 (MAIN-003)
 function AllClassSection() {

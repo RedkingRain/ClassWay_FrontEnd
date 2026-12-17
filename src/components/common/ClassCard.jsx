@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, ChevronRight, Star } from 'lucide-react';
 import { formatDuration, isDiscounted } from '../../utils/format.js';
 
-// 클래스 카드 1장 (MAIN-002, MAIN-003), rank는 인기, showEventLabel과 boxed는 이벤트 섹션에서만 넘김
+// 클래스 카드 1장, rank는 인기, showEventLabel과 boxed는 이벤트 섹션에서만 넘김
 function ClassCard({ card, rank, showEventLabel = false, boxed = false }) {
     const {
         classId, title, thumbnailUrl, classType, categoryName,
@@ -15,9 +15,9 @@ function ClassCard({ card, rank, showEventLabel = false, boxed = false }) {
 
     const displayPrice = hasDiscount ? salePrice : price;
 
-    const cardClass = boxed ? 'group block overflow-hidden rounded-xl bg-white' : 'group block';
+    const cardClass = boxed ? 'group block overflow-hidden rounded-xl bg-white shadow-[0_1px_8px_rgba(0,0,0,0.08)]' : 'group block';
     const thumbnailClass = boxed ? '' : 'rounded-xl';
-    const textClass = boxed ? 'mt-3 space-y-1.5 px-4 pb-4' : 'mt-3 space-y-1.5';
+    const textClass = boxed ? 'space-y-1.5 px-5 pt-4 pb-5' : 'mt-3 space-y-1.5';
 
     return (
         <Link to={`/classes/${classId}`} className={cardClass}>
@@ -26,6 +26,8 @@ function ClassCard({ card, rank, showEventLabel = false, boxed = false }) {
                     <img
                         src={thumbnailUrl}
                         alt={title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"
                     />
                 ) : (
